@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450" width="600" height="450" fill="none">
+  <rect width="600" height="450" rx="20" fill="#F3EFFF"/>
+  <!-- Isometric floor platform -->
+  <path d="M300 375L105 275L300 175L495 275L300 375Z" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="2"/>
+  <path d="M300 356L136 272L300 188L464 272L300 356Z" fill="#F8FAFC"/>
+
+  <!-- Left Server Rack (NVMe Node) -->
+  <path d="M190 250L270 291V155L190 114V250Z" fill="#101828"/>
+  <path d="M270 291L340 255V119L270 155V291Z" fill="#1D2939"/>
+  <path d="M190 114L260 78L340 119L270 155L190 114Z" fill="#344054"/>
+
+  <!-- Rack Bays -->
+  <path d="M202 138L258 167V183L202 154V138Z" fill="#7047EB"/>
+  <path d="M202 164L258 193V209L202 180V164Z" fill="#344054"/>
+  <path d="M202 190L258 219V235L202 206V190Z" fill="#344054"/>
+  <path d="M202 216L258 245V261L202 232V216Z" fill="#4F46E5"/>
+
+  <!-- Bay status indicators -->
+  <circle cx="212" cy="149" r="3" fill="#FFFFFF"/>
+  <circle cx="212" cy="175" r="3" fill="#15803D"/>
+  <circle cx="212" cy="201" r="3" fill="#15803D"/>
+  <circle cx="212" cy="227" r="3" fill="#FFFFFF"/>
+
+  <!-- Right Server Rack (Web & Mail Node) -->
+  <path d="M320 288L392 325V208L320 171V288Z" fill="#1D2939"/>
+  <path d="M392 325L454 293V176L392 208V325Z" fill="#344054"/>
+  <path d="M320 171L382 139L454 176L392 208L320 171Z" fill="#475467"/>
+
+  <path d="M332 193L381 218V233L332 208V193Z" fill="#4F46E5"/>
+  <path d="M332 217L381 242V257L332 232V217Z" fill="#7047EB"/>
+  <path d="M332 241L381 266V281L332 256V241Z" fill="#101828"/>
+
+  <!-- Connection lines to hosted sites -->
+  <path d="M270 155L356 112" stroke="#7047EB" stroke-width="2.5" stroke-dasharray="5 5"/>
+  <path d="M190 200L128 232" stroke="#4F46E5" stroke-width="2.5" stroke-dasharray="5 5"/>
+
+  <!-- Floating SSL Shield Card -->
+  <rect x="372" y="64" width="144" height="72" rx="12" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="2"/>
+  <rect x="386" y="80" width="40" height="40" rx="10" fill="#F3EFFF"/>
+  <path d="M406 89L417 94V102C417 108.5 412.2 114.2 406 116C399.8 114.2 395 108.5 395 102V94L406 89Z" stroke="#7047EB" stroke-width="2.2" stroke-linejoin="round"/>
+  <path d="M401.5 102.5L404.5 105.5L411 99" stroke="#15803D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="436" y="86" width="64" height="10" rx="5" fill="#101828"/>
+  <rect x="436" y="103" width="46" height="8" rx="4" fill="#98A2B3"/>
+
+  <!-- Floating Web Node Card -->
+  <rect x="78" y="198" width="136" height="68" rx="12" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="2"/>
+  <circle cx="98" cy="216" r="5" fill="#7047EB"/>
+  <circle cx="113" cy="216" r="5" fill="#E4E7EC"/>
+  <circle cx="128" cy="216" r="5" fill="#E4E7EC"/>
+  <rect x="92" y="230" width="104" height="8" rx="4" fill="#101828"/>
+  <rect x="92" y="244" width="74" height="8" rx="4" fill="#D0D5DD"/>
+</svg>

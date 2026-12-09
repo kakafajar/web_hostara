@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 420" width="560" height="420" fill="none">
+  <rect width="560" height="420" rx="20" fill="#F8FAFC"/>
+  <rect x="24" y="24" width="512" height="372" rx="16" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1.5"/>
+
+  <!-- Control Panel Header Bar -->
+  <rect x="48" y="48" width="464" height="44" rx="10" fill="#101828"/>
+  <circle cx="72" cy="70" r="6" fill="#7047EB"/>
+  <rect x="90" y="65" width="96" height="10" rx="5" fill="#FFFFFF"/>
+  <rect x="424" y="62" width="72" height="16" rx="8" fill="#4F46E5"/>
+
+  <!-- Storage & NVMe Block -->
+  <rect x="48" y="114" width="222" height="122" rx="12" fill="#F3EFFF" stroke="#E4E7EC" stroke-width="1.5"/>
+  <rect x="66" y="132" width="38" height="38" rx="9" fill="#7047EB"/>
+  <rect x="75" y="145" width="20" height="12" rx="2" stroke="#FFFFFF" stroke-width="2"/>
+  <circle cx="90" cy="151" r="1.5" fill="#FFFFFF"/>
+  <rect x="116" y="137" width="110" height="10" rx="5" fill="#101828"/>
+  <rect x="116" y="155" width="76" height="8" rx="4" fill="#475467"/>
+  <rect x="66" y="192" width="186" height="10" rx="5" fill="#FFFFFF"/>
+  <rect x="66" y="192" width="124" height="10" rx="5" fill="#7047EB"/>
+  <rect x="66" y="210" width="108" height="8" rx="4" fill="#475467" opacity="0.5"/>
+
+  <!-- SSL & Security Block -->
+  <rect x="290" y="114" width="222" height="122" rx="12" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1.5"/>
+  <rect x="308" y="132" width="38" height="38" rx="9" fill="#DCFCE7"/>
+  <path d="M327 140L337 144.5V151.5C337 157.5 332.6 162.8 327 164.5C321.4 162.8 317 157.5 317 151.5V144.5L327 140Z" stroke="#15803D" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="358" y="137" width="104" height="10" rx="5" fill="#101828"/>
+  <rect x="358" y="155" width="82" height="8" rx="4" fill="#475467"/>
+  <rect x="308" y="192" width="186" height="24" rx="8" fill="#F8FAFC" stroke="#E4E7EC"/>
+  <circle cx="324" cy="204" r="4" fill="#15803D"/>
+  <rect x="336" y="200" width="112" height="8" rx="4" fill="#475467"/>
+
+  <!-- Multi-site & Email Routing Block -->
+  <rect x="48" y="256" width="464" height="114" rx="12" fill="#FFFFFF" stroke="#E4E7EC" stroke-width="1.5"/>
+  <rect x="68" y="278" width="120" height="10" rx="5" fill="#101828"/>
+  <rect x="68" y="296" width="160" height="8" rx="4" fill="#475467"/>
+  <rect x="68" y="320" width="126" height="30" rx="8" fill="#F3EFFF"/>
+  <rect x="206" y="320" width="126" height="30" rx="8" fill="#F8FAFC" stroke="#E4E7EC"/>
+  <rect x="344" y="320" width="148" height="30" rx="8" fill="#F8FAFC" stroke="#E4E7EC"/>
+</svg>
