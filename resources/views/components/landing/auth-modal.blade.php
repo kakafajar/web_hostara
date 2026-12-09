@@ -16,10 +16,12 @@
                 <h2
                     id="auth-modal-title"
                     class="text-xl font-bold text-[#101828]"
-                    x-text="authTab === 'register' ? 'Daftar Akun ' + '{{ $brand['name'] }}' : 'Masuk ke ' + '{{ $brand['name'] }}'"
+                    x-text="authTab === 'otp'
+                        ? 'Verifikasi Email Anda'
+                        : (authTab === 'register' ? 'Daftar Akun ' + '{{ $brand['name'] }}' : 'Masuk ke ' + '{{ $brand['name'] }}')"
                 ></h2>
                 <p class="mt-1 text-xs font-medium text-[#475467]">
-                    Akun diperlukan sebelum melanjutkan pemesanan paket hosting.
+                    Akun terverifikasi diperlukan sebelum memesan paket hosting.
                 </p>
             </div>
             <button
@@ -41,7 +43,12 @@
             <strong class="text-[#101828]" x-text="currentPlan ? currentPlan.name : ''"></strong>.
         </div>
 
-        <div class="mt-4 grid grid-cols-2 gap-1 rounded-[10px] border border-[#E4E7EC] bg-[#F8FAFC] p-1" role="tablist" aria-label="Pilih Login atau Register">
+        <div
+            x-show="authTab !== 'otp'"
+            class="mt-4 grid grid-cols-2 gap-1 rounded-[10px] border border-[#E4E7EC] bg-[#F8FAFC] p-1"
+            role="tablist"
+            aria-label="Pilih Login atau Register"
+        >
             <button
                 type="button"
                 role="tab"
@@ -65,6 +72,13 @@
         </div>
 
         <div aria-live="polite" class="mt-4">
+            <template x-if="authStatus === 'info' && authMessage">
+                <div class="flex items-start gap-2.5 rounded-[10px] border border-[#E4E7EC] bg-[#F3EFFF]/70 p-3 text-sm text-[#101828]">
+                    <i data-lucide="info" class="mt-0.5 h-4 w-4 shrink-0 text-[#4F46E5]"></i>
+                    <span x-text="authMessage"></span>
+                </div>
+            </template>
+
             <template x-if="authStatus === 'error' && authMessage">
                 <div role="alert" class="flex items-start gap-2.5 rounded-[10px] border border-[#FECDCA] bg-[#FEF3F2] p-3 text-sm text-[#B42318]">
                     <i data-lucide="alert-circle" class="mt-0.5 h-4 w-4 shrink-0"></i>
@@ -198,12 +212,67 @@
             </div>
 
             <button type="submit" class="btn-primary w-full" :disabled="authStatus === 'loading'">
-                <span x-show="authStatus !== 'loading'">Buat Akun & Masuk</span>
+                <span x-show="authStatus !== 'loading'">Kirim Kode OTP & Daftar</span>
                 <span x-show="authStatus === 'loading'" x-cloak class="inline-flex items-center gap-2">
                     <i data-lucide="loader-2" class="h-4 w-4 animate-spin"></i>
-                    <span>Mendaftarkan...</span>
+                    <span>Mengirim OTP...</span>
                 </span>
             </button>
+        </form>
+
+        <form x-show="authTab === 'otp'" x-cloak @submit.prevent="submitVerifyOtp()" class="mt-4 space-y-4" novalidate>
+            <p class="text-sm leading-[22px] text-[#475467]">
+                Masukkan 6 digit kode verifikasi yang dikirim ke
+                <strong class="text-[#101828]" x-text="otpForm.email"></strong>.
+            </p>
+
+            <div>
+                <label for="register-otp-code" class="mb-1.5 block text-sm font-semibold text-[#101828]">
+                    Kode OTP (6 Digit)
+                </label>
+                <input
+                    id="register-otp-code"
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="6"
+                    x-model="otpForm.code"
+                    placeholder="000000"
+                    autocomplete="one-time-code"
+                    :aria-invalid="Boolean(authErrors.otp).toString()"
+                    aria-describedby="register-otp-error"
+                    class="min-h-[52px] w-full rounded-[10px] border bg-white px-4 text-center text-2xl font-bold tracking-[0.4em] text-[#101828] placeholder:tracking-[0.25em] placeholder:text-[#98A2B3] focus:outline-none"
+                    :class="authErrors.otp ? 'border-[#B42318]' : 'border-[#E4E7EC] focus:border-[#7047EB]'"
+                >
+                <p id="register-otp-error" x-show="authErrors.otp" x-cloak class="mt-1 text-xs font-medium text-[#B42318]" x-text="authErrors.otp"></p>
+            </div>
+
+            <button type="submit" class="btn-primary w-full" :disabled="authStatus === 'loading'">
+                <span x-show="authStatus !== 'loading'">Verifikasi & Masuk</span>
+                <span x-show="authStatus === 'loading'" x-cloak class="inline-flex items-center gap-2">
+                    <i data-lucide="loader-2" class="h-4 w-4 animate-spin"></i>
+                    <span>Memverifikasi...</span>
+                </span>
+            </button>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-sm">
+                <button
+                    type="button"
+                    @click="resendOtp()"
+                    :disabled="otpCooldown > 0 || authStatus === 'loading'"
+                    class="min-h-[44px] font-semibold text-[#7047EB] hover:underline disabled:text-[#667085] disabled:no-underline"
+                >
+                    <span x-show="otpCooldown === 0">Kirim Ulang OTP</span>
+                    <span x-show="otpCooldown > 0" x-cloak x-text="'Kirim ulang dalam ' + otpCooldown + ' detik'"></span>
+                </button>
+
+                <button
+                    type="button"
+                    @click="switchAuthTab('register')"
+                    class="min-h-[44px] font-medium text-[#475467] hover:text-[#101828]"
+                >
+                    Ubah Email
+                </button>
+            </div>
         </form>
     </div>
 </div>

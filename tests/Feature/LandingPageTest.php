@@ -2,9 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Mail\RegisterOtpMail;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
 
 class LandingPageTest extends TestCase
@@ -54,8 +56,11 @@ class LandingPageTest extends TestCase
             ]);
     }
 
-    public function test_user_can_register_login_and_logout(): void
+    public function test_user_must_verify_email_otp_before_login(): void
     {
+        Mail::fake();
+        $capturedOtp = null;
+
         $registerResponse = $this->postJson('/register', [
             'name' => 'Siti Aminah',
             'email' => 'siti@contoh.id',
@@ -64,6 +69,42 @@ class LandingPageTest extends TestCase
         ]);
 
         $registerResponse->assertStatus(201)
+            ->assertJson([
+                'authenticated' => false,
+                'requires_otp' => true,
+                'email' => 'siti@contoh.id',
+            ]);
+
+        $this->assertGuest();
+
+        Mail::assertSent(RegisterOtpMail::class, function (RegisterOtpMail $mail) use (&$capturedOtp) {
+            $capturedOtp = $mail->otpCode;
+
+            return $mail->hasTo('siti@contoh.id') && strlen($mail->otpCode) === 6;
+        });
+
+        // Login sebelum verifikasi OTP harus ditahan dan meminta OTP
+        $this->postJson('/login', [
+            'email' => 'siti@contoh.id',
+            'password' => 'rahasia123',
+        ])->assertStatus(403)
+            ->assertJson([
+                'authenticated' => false,
+                'requires_otp' => true,
+            ]);
+
+        // OTP salah ditolak
+        $this->postJson('/register/verify-otp', [
+            'email' => 'siti@contoh.id',
+            'otp' => '000000' === $capturedOtp ? '999999' : '000000',
+        ])->assertStatus(422)
+            ->assertJson(['authenticated' => false]);
+
+        // OTP benar memverifikasi email dan langsung login
+        $this->postJson('/register/verify-otp', [
+            'email' => 'siti@contoh.id',
+            'otp' => $capturedOtp,
+        ])->assertStatus(200)
             ->assertJson([
                 'authenticated' => true,
                 'user' => [

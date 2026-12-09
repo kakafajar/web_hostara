@@ -115,7 +115,13 @@ document.addEventListener('alpine:init', () => {
             password: '',
             password_confirmation: '',
         },
-        authStatus: 'idle', // idle | loading | error
+        otpForm: {
+            email: '',
+            code: '',
+        },
+        otpCooldown: 0,
+        otpTimerId: null,
+        authStatus: 'idle', // idle | loading | info | error
         authMessage: '',
         authErrors: {},
         legalModalOpen: false,
@@ -232,10 +238,42 @@ document.addEventListener('alpine:init', () => {
         },
 
         switchAuthTab(tab) {
-            this.authTab = tab === 'register' ? 'register' : 'login';
+            if (tab === 'otp') {
+                this.authTab = 'otp';
+            } else {
+                this.authTab = tab === 'register' ? 'register' : 'login';
+            }
             this.authStatus = 'idle';
             this.authMessage = '';
             this.authErrors = {};
+        },
+
+        startOtpCooldown(seconds = 60) {
+            if (this.otpTimerId) {
+                clearInterval(this.otpTimerId);
+                this.otpTimerId = null;
+            }
+            this.otpCooldown = Math.max(0, Number(seconds) || 0);
+            if (this.otpCooldown === 0) return;
+
+            this.otpTimerId = setInterval(() => {
+                if (this.otpCooldown > 0) {
+                    this.otpCooldown -= 1;
+                } else {
+                    clearInterval(this.otpTimerId);
+                    this.otpTimerId = null;
+                }
+            }, 1000);
+        },
+
+        enterOtpStep(email, message, cooldown = 60) {
+            this.otpForm.email = email;
+            this.otpForm.code = '';
+            this.authTab = 'otp';
+            this.authErrors = {};
+            this.authStatus = 'info';
+            this.authMessage = message;
+            this.startOtpCooldown(cooldown);
         },
 
         applyAuthenticatedUser(user, csrfToken) {
@@ -312,6 +350,12 @@ document.addEventListener('alpine:init', () => {
                     this.authErrors = mapped;
                     this.authStatus = 'error';
                     this.authMessage = data.message || 'Email atau kata sandi tidak sesuai.';
+                    return;
+                }
+
+                if (response.status === 403 && data.requires_otp) {
+                    this.loginForm.password = '';
+                    this.enterOtpStep(data.email, data.message, data.resend_cooldown ?? 60);
                     return;
                 }
 
@@ -399,9 +443,22 @@ document.addEventListener('alpine:init', () => {
                     return;
                 }
 
+                if (response.status === 403 && data.requires_otp) {
+                    this.loginForm.password = '';
+                    this.enterOtpStep(data.email, data.message, data.resend_cooldown ?? 60);
+                    return;
+                }
+
                 if (response.status === 429) {
                     this.authStatus = 'error';
                     this.authMessage = 'Terlalu banyak percobaan pendaftaran. Silakan tunggu sebentar.';
+                    return;
+                }
+
+                if (data.requires_otp) {
+                    this.registerForm.password = '';
+                    this.registerForm.password_confirmation = '';
+                    this.enterOtpStep(data.email, data.message, data.resend_cooldown ?? 60);
                     return;
                 }
 
@@ -415,6 +472,109 @@ document.addEventListener('alpine:init', () => {
                 this.registerForm.password_confirmation = '';
                 this.authStatus = 'idle';
                 this.applyAuthenticatedUser(data.user, data.csrf_token);
+            } catch {
+                this.authStatus = 'error';
+                this.authMessage = 'Tidak dapat terhubung ke server. Silakan coba lagi.';
+            }
+        },
+
+        async submitVerifyOtp() {
+            if (this.authStatus === 'loading') return;
+            this.authErrors = {};
+            this.authMessage = '';
+
+            const cleanOtp = this.otpForm.code.replace(/\D/g, '').slice(0, 6);
+            this.otpForm.code = cleanOtp;
+
+            if (cleanOtp.length !== 6) {
+                this.authErrors.otp = 'Masukkan 6 digit kode OTP dari email Anda.';
+                this.authStatus = 'error';
+                this.authMessage = 'Kode OTP harus 6 angka.';
+                return;
+            }
+
+            this.authStatus = 'loading';
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+            try {
+                const response = await fetch('/register/verify-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({
+                        email: this.otpForm.email,
+                        otp: cleanOtp,
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.authenticated) {
+                    if (data.errors?.otp) {
+                        this.authErrors.otp = Array.isArray(data.errors.otp) ? data.errors.otp[0] : data.errors.otp;
+                    }
+                    this.authStatus = 'error';
+                    this.authMessage = data.message || 'Verifikasi kode OTP gagal.';
+                    return;
+                }
+
+                if (this.otpTimerId) {
+                    clearInterval(this.otpTimerId);
+                    this.otpTimerId = null;
+                }
+                this.otpForm.code = '';
+                this.authStatus = 'idle';
+                this.applyAuthenticatedUser(data.user, data.csrf_token);
+            } catch {
+                this.authStatus = 'error';
+                this.authMessage = 'Tidak dapat terhubung ke server. Silakan coba lagi.';
+            }
+        },
+
+        async resendOtp() {
+            if (this.authStatus === 'loading' || this.otpCooldown > 0) return;
+            this.authErrors = {};
+            this.authStatus = 'loading';
+            this.authMessage = '';
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+            try {
+                const response = await fetch('/register/resend-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({
+                        email: this.otpForm.email,
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (response.status === 429) {
+                    this.authStatus = 'error';
+                    this.authMessage = data.message || 'Mohon tunggu sebelum meminta kode OTP baru.';
+                    if (data.resend_cooldown) {
+                        this.startOtpCooldown(data.resend_cooldown);
+                    }
+                    return;
+                }
+
+                if (!response.ok) {
+                    this.authStatus = 'error';
+                    this.authMessage = data.message || 'Gagal mengirim ulang kode OTP.';
+                    return;
+                }
+
+                this.authStatus = 'info';
+                this.authMessage = data.message;
+                this.startOtpCooldown(data.resend_cooldown ?? 60);
             } catch {
                 this.authStatus = 'error';
                 this.authMessage = 'Tidak dapat terhubung ke server. Silakan coba lagi.';
@@ -572,6 +732,12 @@ document.addEventListener('alpine:init', () => {
                     this.leadErrors = mapped;
                     this.leadStatus = 'error';
                     this.leadMessage = data.message || 'Data yang Anda masukkan belum valid.';
+                    return;
+                }
+
+                if (response.status === 403 && data.requires_otp) {
+                    this.loginForm.password = '';
+                    this.enterOtpStep(data.email, data.message, data.resend_cooldown ?? 60);
                     return;
                 }
 

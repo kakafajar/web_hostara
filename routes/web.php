@@ -16,6 +16,14 @@ Route::post('/register', [AuthController::class, 'register'])
     ->middleware('throttle:10,1')
     ->name('register.store');
 
+Route::post('/register/verify-otp', [AuthController::class, 'verifyOtp'])
+    ->middleware('throttle:10,1')
+    ->name('register.verify-otp');
+
+Route::post('/register/resend-otp', [AuthController::class, 'resendOtp'])
+    ->middleware('throttle:5,1')
+    ->name('register.resend-otp');
+
 Route::post('/logout', [AuthController::class, 'logout'])
     ->name('logout');
 
