@@ -15,28 +15,52 @@
             </svg>
             <span class="text-xl font-extrabold tracking-tight">{{ $brand['name'] }}</span>
             @if ($features['preview_mode'] ?? false)
-                <span class="rounded-md border border-[#E4E7EC] bg-[#F8FAFC] px-2 py-0.5 text-xs font-semibold text-[#475467]">
+                <span class="hidden rounded-md border border-[#E4E7EC] bg-[#F8FAFC] px-2 py-0.5 text-xs font-semibold text-[#475467] sm:inline-block">
                     Preview MVP
                 </span>
             @endif
         </a>
 
-        <nav class="hidden items-center gap-7 md:flex" aria-label="Navigasi utama">
+        <nav class="hidden items-center gap-6 lg:flex" aria-label="Navigasi utama">
             <a href="#hosting" class="text-sm font-semibold text-[#475467] transition-colors hover:text-[#101828]">Hosting</a>
             <a href="#domain" class="text-sm font-semibold text-[#475467] transition-colors hover:text-[#101828]">Domain</a>
             <a href="#fitur" class="text-sm font-semibold text-[#475467] transition-colors hover:text-[#101828]">Fitur</a>
             <a href="#faq" class="text-sm font-semibold text-[#475467] transition-colors hover:text-[#101828]">FAQ</a>
         </nav>
 
-        <div class="hidden items-center gap-3 md:flex">
-            @if (($features['login_enabled'] ?? false) && ! empty($features['login_url']))
-                <a
-                    href="{{ $features['login_url'] }}"
-                    class="inline-flex min-h-[44px] items-center rounded-[10px] px-4 text-sm font-semibold text-[#101828] transition-colors hover:bg-[#F8FAFC]"
-                >
-                    Login
-                </a>
-            @endif
+        <div class="hidden items-center gap-2.5 md:flex">
+            <template x-if="!isAuthenticated">
+                <div class="flex items-center gap-2.5">
+                    <button
+                        type="button"
+                        @click="openAuthModal('login')"
+                        class="inline-flex min-h-[44px] items-center rounded-[10px] px-3.5 text-sm font-semibold text-[#101828] transition-colors hover:bg-[#F8FAFC]"
+                    >
+                        Login
+                    </button>
+                    <button
+                        type="button"
+                        @click="openAuthModal('register')"
+                        class="inline-flex min-h-[44px] items-center rounded-[10px] border border-[#E4E7EC] bg-white px-4 text-sm font-semibold text-[#101828] transition-colors hover:border-[#7047EB] hover:text-[#7047EB]"
+                    >
+                        Register
+                    </button>
+                </div>
+            </template>
+
+            <template x-if="isAuthenticated">
+                <div class="flex items-center gap-2.5">
+                    <span class="rounded-[10px] bg-[#F3EFFF] px-3 py-2 text-sm font-semibold text-[#7047EB]" x-text="authUser?.name"></span>
+                    <button
+                        type="button"
+                        @click="logout()"
+                        class="inline-flex min-h-[44px] items-center rounded-[10px] border border-[#E4E7EC] bg-white px-3.5 text-sm font-semibold text-[#475467] transition-colors hover:border-[#B42318] hover:text-[#B42318]"
+                    >
+                        Keluar
+                    </button>
+                </div>
+            </template>
+
             <a href="#hosting" class="btn-primary !min-h-[44px] !px-5 !text-sm">
                 Pilih Hosting
             </a>
@@ -84,11 +108,27 @@
             <a href="#faq" @click="closeMobileMenu()" class="flex min-h-[44px] items-center rounded-lg px-3 text-base font-semibold text-[#101828] hover:bg-[#F8FAFC]">
                 FAQ
             </a>
-            @if (($features['login_enabled'] ?? false) && ! empty($features['login_url']))
-                <a href="{{ $features['login_url'] }}" @click="closeMobileMenu()" class="flex min-h-[44px] items-center rounded-lg px-3 text-base font-semibold text-[#475467] hover:bg-[#F8FAFC]">
-                    Login
-                </a>
-            @endif
+
+            <template x-if="!isAuthenticated">
+                <div class="mt-2 grid grid-cols-2 gap-2 border-t border-[#E4E7EC] pt-3">
+                    <button type="button" @click="openAuthModal('login')" class="flex min-h-[44px] items-center justify-center rounded-[10px] border border-[#E4E7EC] text-sm font-semibold text-[#101828] hover:bg-[#F8FAFC]">
+                        Login
+                    </button>
+                    <button type="button" @click="openAuthModal('register')" class="flex min-h-[44px] items-center justify-center rounded-[10px] border border-[#E4E7EC] text-sm font-semibold text-[#101828] hover:border-[#7047EB] hover:text-[#7047EB]">
+                        Register
+                    </button>
+                </div>
+            </template>
+
+            <template x-if="isAuthenticated">
+                <div class="mt-2 flex items-center justify-between gap-2 border-t border-[#E4E7EC] pt-3">
+                    <span class="text-sm font-semibold text-[#7047EB]" x-text="authUser?.name"></span>
+                    <button type="button" @click="logout()" class="min-h-[44px] rounded-[10px] border border-[#E4E7EC] px-4 text-sm font-semibold text-[#475467] hover:text-[#B42318]">
+                        Keluar
+                    </button>
+                </div>
+            </template>
+
             <div class="pt-2">
                 <a href="#hosting" @click="closeMobileMenu()" class="btn-primary w-full">
                     Pilih Hosting

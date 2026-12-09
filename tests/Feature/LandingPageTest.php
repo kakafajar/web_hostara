@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Tests\TestCase;
@@ -22,6 +23,8 @@ class LandingPageTest extends TestCase
         $response->assertSee('Business');
         $response->assertSee('Professional');
         $response->assertSee('Rekomendasi');
+        $response->assertSee('Login');
+        $response->assertSee('Register');
         $response->assertSee('href="#hosting"', false);
         $response->assertSee('href="#domain"', false);
         $response->assertSee('href="#fitur"', false);
@@ -51,18 +54,73 @@ class LandingPageTest extends TestCase
             ]);
     }
 
+    public function test_user_can_register_login_and_logout(): void
+    {
+        $registerResponse = $this->postJson('/register', [
+            'name' => 'Siti Aminah',
+            'email' => 'siti@contoh.id',
+            'password' => 'rahasia123',
+            'password_confirmation' => 'rahasia123',
+        ]);
+
+        $registerResponse->assertStatus(201)
+            ->assertJson([
+                'authenticated' => true,
+                'user' => [
+                    'name' => 'Siti Aminah',
+                    'email' => 'siti@contoh.id',
+                ],
+            ]);
+
+        $this->assertAuthenticated();
+
+        $this->postJson('/logout')
+            ->assertStatus(200)
+            ->assertJson(['authenticated' => false]);
+
+        $this->assertGuest();
+
+        $this->postJson('/login', [
+            'email' => 'siti@contoh.id',
+            'password' => 'salah1234',
+        ])->assertStatus(422)
+            ->assertJson(['authenticated' => false]);
+
+        $this->postJson('/login', [
+            'email' => 'siti@contoh.id',
+            'password' => 'rahasia123',
+        ])->assertStatus(200)
+            ->assertJson(['authenticated' => true]);
+
+        $this->assertAuthenticated();
+    }
+
+    public function test_guest_cannot_submit_lead_without_login(): void
+    {
+        $response = $this->postJson('/leads', [
+            'name' => 'Tamu',
+            'email' => 'tamu@contoh.id',
+            'plan_slug' => 'starter',
+            'billing_cycle' => 'monthly',
+            'consent' => true,
+        ]);
+
+        $response->assertStatus(401);
+    }
+
     public function test_lead_submission_calculates_price_from_server_catalog(): void
     {
         Config::set('hosting.features.lead_storage_enabled', true);
+        $user = User::factory()->create();
 
-        $response = $this->postJson('/leads', [
+        $response = $this->actingAs($user)->postJson('/leads', [
             'name' => 'Budi Santoso',
             'email' => 'budi@contoh.id',
             'plan_slug' => 'business',
             'billing_cycle' => 'yearly',
             'domain' => 'tokobudi.id',
             'consent' => true,
-            'quoted_amount_idr' => 1, // Upaya manipulasi harga harus diabaikan server
+            'quoted_amount_idr' => 1,
         ]);
 
         $response->assertStatus(201)
@@ -85,7 +143,9 @@ class LandingPageTest extends TestCase
 
     public function test_lead_submission_rejects_invalid_plan_and_missing_consent(): void
     {
-        $response = $this->postJson('/leads', [
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->postJson('/leads', [
             'name' => 'Sari',
             'email' => 'sari@contoh.id',
             'plan_slug' => 'enterprise-fake',
@@ -100,8 +160,9 @@ class LandingPageTest extends TestCase
     public function test_lead_submission_returns_503_when_storage_disabled(): void
     {
         Config::set('hosting.features.lead_storage_enabled', false);
+        $user = User::factory()->create();
 
-        $response = $this->postJson('/leads', [
+        $response = $this->actingAs($user)->postJson('/leads', [
             'name' => 'Andi',
             'email' => 'andi@contoh.id',
             'plan_slug' => 'starter',
@@ -118,9 +179,10 @@ class LandingPageTest extends TestCase
     public function test_lead_submission_is_rate_limited(): void
     {
         Config::set('hosting.features.lead_storage_enabled', true);
+        $user = User::factory()->create();
 
         for ($i = 0; $i < 10; $i++) {
-            $this->postJson('/leads', [
+            $this->actingAs($user)->postJson('/leads', [
                 'name' => 'Penguji',
                 'email' => "penguji{$i}@contoh.id",
                 'plan_slug' => 'starter',
@@ -129,7 +191,7 @@ class LandingPageTest extends TestCase
             ])->assertStatus(201);
         }
 
-        $this->postJson('/leads', [
+        $this->actingAs($user)->postJson('/leads', [
             'name' => 'Penguji',
             'email' => 'penguji11@contoh.id',
             'plan_slug' => 'starter',

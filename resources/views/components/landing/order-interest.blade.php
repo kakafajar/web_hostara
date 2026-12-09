@@ -54,14 +54,43 @@
                     Isi data kontak di bawah ini agar tim {{ $brand['name'] }} dapat menindaklanjuti kebutuhan paket Anda.
                 </p>
 
+                <div
+                    x-show="!isAuthenticated"
+                    class="mt-6 rounded-[12px] border border-[#E4E7EC] bg-[#F8FAFC] p-6"
+                >
+                    <p class="text-base font-bold text-[#101828]">
+                        Login Diperlukan untuk Pemesanan Paket
+                    </p>
+                    <p class="mt-2 text-sm leading-[22px] text-[#475467]">
+                        Untuk keamanan dan pencatatan akun Anda, silakan login atau daftar terlebih dahulu sebelum mengirimkan pemesanan paket
+                        <strong class="text-[#101828]" x-text="currentPlan ? currentPlan.name : ''"></strong>.
+                    </p>
+                    <div class="mt-5 flex flex-col gap-3 sm:flex-row">
+                        <button
+                            type="button"
+                            @click="openAuthModal('login', true)"
+                            class="btn-primary !min-h-[44px] !px-5 !text-sm"
+                        >
+                            Login Sekarang
+                        </button>
+                        <button
+                            type="button"
+                            @click="openAuthModal('register', true)"
+                            class="btn-secondary !min-h-[44px] !px-5 !text-sm"
+                        >
+                            Daftar Akun Baru
+                        </button>
+                    </div>
+                </div>
+
                 @if (! ($features['lead_storage_enabled'] ?? true))
-                    <div class="mt-6 rounded-[10px] border border-[#E4E7EC] bg-[#F8FAFC] p-4 text-sm text-[#475467]">
+                    <div x-show="isAuthenticated" x-cloak class="mt-6 rounded-[10px] border border-[#E4E7EC] bg-[#F8FAFC] p-4 text-sm text-[#475467]">
                         Penyimpanan formulir online sedang dinonaktifkan pada konfigurasi saat ini. Silakan hubungi
                         <a href="mailto:{{ $brand['email'] }}" class="font-semibold text-[#7047EB] underline">{{ $brand['email'] }}</a>.
                     </div>
                 @endif
 
-                <form @submit.prevent="submitLead()" class="mt-6 space-y-5" novalidate>
+                <form x-show="isAuthenticated" x-cloak @submit.prevent="submitLead()" class="mt-6 space-y-5" novalidate>
                     <div>
                         <label for="lead-name" class="mb-1.5 block text-sm font-semibold text-[#101828]">
                             Nama Lengkap <span class="text-[#B42318]">*</span>

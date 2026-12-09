@@ -12,6 +12,7 @@
             'checkoutBaseUrl' => $features['checkout_url'] ?? '',
             'leadSubmissionEnabled' => (bool) ($features['lead_storage_enabled'] ?? true),
             'defaultExtension' => $tlds[0] ?? '.id',
+            'authUser' => $authUser,
         ];
     @endphp
 
@@ -35,5 +36,6 @@
         </main>
 
         <x-landing.footer :brand="$brand" />
+        <x-landing.auth-modal :brand="$brand" />
     </div>
 @endsection

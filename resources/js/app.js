@@ -100,6 +100,24 @@ document.addEventListener('alpine:init', () => {
         leadSubmissionEnabled: Boolean(config.leadSubmissionEnabled),
 
         mobileMenuOpen: false,
+        authModalOpen: false,
+        authTab: 'login',
+        authUser: config.authUser || null,
+        pendingOrderAfterAuth: false,
+        loginForm: {
+            email: '',
+            password: '',
+            remember: false,
+        },
+        registerForm: {
+            name: '',
+            email: '',
+            password: '',
+            password_confirmation: '',
+        },
+        authStatus: 'idle', // idle | loading | error
+        authMessage: '',
+        authErrors: {},
         legalModalOpen: false,
         legalModalTitle: '',
         legalModalContent: '',
@@ -113,14 +131,18 @@ document.addEventListener('alpine:init', () => {
 
         // Order interest form state
         leadForm: {
-            name: '',
-            email: '',
+            name: config.authUser?.name || '',
+            email: config.authUser?.email || '',
             domain: '',
             consent: false,
         },
         leadStatus: 'idle', // idle | loading | success | error
         leadMessage: '',
         leadErrors: {},
+
+        get isAuthenticated() {
+            return Boolean(this.authUser);
+        },
 
         get currentPlan() {
             return this.plans[this.selectedPlanSlug] || Object.values(this.plans)[0] || null;
@@ -157,6 +179,11 @@ document.addEventListener('alpine:init', () => {
             if (!this.plans[slug]) return;
             this.selectedPlanSlug = slug;
 
+            if (!this.isAuthenticated) {
+                this.openAuthModal('login', true);
+                return;
+            }
+
             if (this.whmcsEnabled && this.checkoutBaseUrl) {
                 const url = new URL(this.checkoutBaseUrl, window.location.origin);
                 url.searchParams.set('plan', slug);
@@ -178,6 +205,240 @@ document.addEventListener('alpine:init', () => {
         },
 
         closeMobileMenu() {
+            this.mobileMenuOpen = false;
+        },
+
+        updateCsrfToken(token) {
+            if (!token) return;
+            const meta = document.querySelector('meta[name="csrf-token"]');
+            if (meta) {
+                meta.setAttribute('content', token);
+            }
+        },
+
+        openAuthModal(tab = 'login', fromPlanSelection = false) {
+            this.authTab = tab === 'register' ? 'register' : 'login';
+            this.pendingOrderAfterAuth = Boolean(fromPlanSelection);
+            this.authStatus = 'idle';
+            this.authMessage = '';
+            this.authErrors = {};
+            this.mobileMenuOpen = false;
+            this.authModalOpen = true;
+        },
+
+        closeAuthModal() {
+            this.authModalOpen = false;
+            this.pendingOrderAfterAuth = false;
+        },
+
+        switchAuthTab(tab) {
+            this.authTab = tab === 'register' ? 'register' : 'login';
+            this.authStatus = 'idle';
+            this.authMessage = '';
+            this.authErrors = {};
+        },
+
+        applyAuthenticatedUser(user, csrfToken) {
+            this.authUser = user;
+            this.updateCsrfToken(csrfToken);
+            if (user) {
+                this.leadForm.name = user.name || '';
+                this.leadForm.email = user.email || '';
+            }
+            const shouldScroll = this.pendingOrderAfterAuth;
+            this.authModalOpen = false;
+            this.pendingOrderAfterAuth = false;
+
+            if (shouldScroll) {
+                this.$nextTick(() => {
+                    const target = document.getElementById('pesan');
+                    if (target) {
+                        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }
+                });
+            }
+        },
+
+        async submitLogin() {
+            if (this.authStatus === 'loading') return;
+            this.authErrors = {};
+            this.authMessage = '';
+
+            if (!this.loginForm.email.trim()) {
+                this.authErrors.email = 'Alamat email wajib diisi.';
+            }
+            if (!this.loginForm.password) {
+                this.authErrors.password = 'Kata sandi wajib diisi.';
+            }
+            if (Object.keys(this.authErrors).length > 0) {
+                this.authStatus = 'error';
+                this.authMessage = 'Lengkapi email dan kata sandi Anda.';
+                return;
+            }
+
+            this.authStatus = 'loading';
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({
+                        email: this.loginForm.email.trim(),
+                        password: this.loginForm.password,
+                        remember: this.loginForm.remember,
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (response.status === 401) {
+                    this.authUser = null;
+                    this.leadStatus = 'error';
+                    this.leadMessage = 'Sesi Anda telah berakhir. Silakan login kembali untuk mengirim pemesanan.';
+                    this.openAuthModal('login', true);
+                    return;
+                }
+
+                if (response.status === 422 && data.errors) {
+                    const mapped = {};
+                    Object.entries(data.errors).forEach(([key, messages]) => {
+                        mapped[key] = Array.isArray(messages) ? messages[0] : messages;
+                    });
+                    this.authErrors = mapped;
+                    this.authStatus = 'error';
+                    this.authMessage = data.message || 'Email atau kata sandi tidak sesuai.';
+                    return;
+                }
+
+                if (response.status === 429) {
+                    this.authStatus = 'error';
+                    this.authMessage = 'Terlalu banyak percobaan login. Silakan tunggu sebentar.';
+                    return;
+                }
+
+                if (!response.ok || !data.authenticated) {
+                    this.authStatus = 'error';
+                    this.authMessage = data.message || 'Gagal masuk ke akun.';
+                    return;
+                }
+
+                this.loginForm.password = '';
+                this.authStatus = 'idle';
+                this.applyAuthenticatedUser(data.user, data.csrf_token);
+            } catch {
+                this.authStatus = 'error';
+                this.authMessage = 'Tidak dapat terhubung ke server. Silakan coba lagi.';
+            }
+        },
+
+        async submitRegister() {
+            if (this.authStatus === 'loading') return;
+            this.authErrors = {};
+            this.authMessage = '';
+
+            if (!this.registerForm.name.trim()) {
+                this.authErrors.name = 'Nama lengkap wajib diisi.';
+            }
+            if (!this.registerForm.email.trim()) {
+                this.authErrors.email = 'Alamat email wajib diisi.';
+            }
+            if (!this.registerForm.password || this.registerForm.password.length < 8) {
+                this.authErrors.password = 'Kata sandi minimal 8 karakter.';
+            }
+            if (this.registerForm.password !== this.registerForm.password_confirmation) {
+                this.authErrors.password_confirmation = 'Konfirmasi kata sandi tidak cocok.';
+            }
+            if (Object.keys(this.authErrors).length > 0) {
+                this.authStatus = 'error';
+                this.authMessage = 'Periksa kembali data pendaftaran Anda.';
+                return;
+            }
+
+            this.authStatus = 'loading';
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({
+                        name: this.registerForm.name.trim(),
+                        email: this.registerForm.email.trim(),
+                        password: this.registerForm.password,
+                        password_confirmation: this.registerForm.password_confirmation,
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (response.status === 401) {
+                    this.authUser = null;
+                    this.leadStatus = 'error';
+                    this.leadMessage = 'Sesi Anda telah berakhir. Silakan login kembali untuk mengirim pemesanan.';
+                    this.openAuthModal('login', true);
+                    return;
+                }
+
+                if (response.status === 422 && data.errors) {
+                    const mapped = {};
+                    Object.entries(data.errors).forEach(([key, messages]) => {
+                        mapped[key] = Array.isArray(messages) ? messages[0] : messages;
+                    });
+                    this.authErrors = mapped;
+                    this.authStatus = 'error';
+                    this.authMessage = data.message || 'Pendaftaran belum valid.';
+                    return;
+                }
+
+                if (response.status === 429) {
+                    this.authStatus = 'error';
+                    this.authMessage = 'Terlalu banyak percobaan pendaftaran. Silakan tunggu sebentar.';
+                    return;
+                }
+
+                if (!response.ok || !data.authenticated) {
+                    this.authStatus = 'error';
+                    this.authMessage = data.message || 'Gagal membuat akun.';
+                    return;
+                }
+
+                this.registerForm.password = '';
+                this.registerForm.password_confirmation = '';
+                this.authStatus = 'idle';
+                this.applyAuthenticatedUser(data.user, data.csrf_token);
+            } catch {
+                this.authStatus = 'error';
+                this.authMessage = 'Tidak dapat terhubung ke server. Silakan coba lagi.';
+            }
+        },
+
+        async logout() {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            try {
+                const response = await fetch('/logout', {
+                    method: 'POST',
+                    headers: {
+                        Accept: 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                });
+                const data = await response.json();
+                this.updateCsrfToken(data.csrf_token);
+            } catch {
+                // Keep client state reset even if network fails
+            }
+            this.authUser = null;
+            this.leadForm.name = '';
+            this.leadForm.email = '';
             this.mobileMenuOpen = false;
         },
 
@@ -294,6 +555,14 @@ document.addEventListener('alpine:init', () => {
                 });
 
                 const data = await response.json();
+
+                if (response.status === 401) {
+                    this.authUser = null;
+                    this.leadStatus = 'error';
+                    this.leadMessage = 'Sesi Anda telah berakhir. Silakan login kembali untuk mengirim pemesanan.';
+                    this.openAuthModal('login', true);
+                    return;
+                }
 
                 if (response.status === 422 && data.errors) {
                     const mapped = {};

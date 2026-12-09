@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Auth;
 
 class LandingController extends Controller
 {
@@ -12,6 +13,7 @@ class LandingController extends Controller
         $defaultPlanSlug = array_key_exists('business', $plans)
             ? 'business'
             : (string) array_key_first($plans);
+        $user = Auth::user();
 
         return view('landing.index', [
             'brand' => config('hosting.brand'),
@@ -25,6 +27,11 @@ class LandingController extends Controller
             'useCases' => config('hosting.use_cases', []),
             'steps' => config('hosting.steps', []),
             'faqs' => config('hosting.faqs', []),
+            'authUser' => $user ? [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+            ] : null,
         ]);
     }
 }
