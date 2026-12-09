@@ -63,7 +63,7 @@ function initScrollReveal() {
     document.querySelectorAll('.reveal-stagger').forEach((container) => {
         const children = container.querySelectorAll(':scope > .reveal-on-scroll');
         children.forEach((child, idx) => {
-            const delay = Math.min(idx * 85, 340);
+            const delay = Math.min(idx * 110, 440);
             child.style.setProperty('--reveal-delay', `${delay}ms`);
         });
     });
@@ -76,11 +76,12 @@ function initScrollReveal() {
             for (const entry of entries) {
                 if (entry.isIntersecting) {
                     entry.target.classList.add('is-visible');
-                    observer.unobserve(entry.target);
+                } else {
+                    entry.target.classList.remove('is-visible');
                 }
             }
         },
-        { threshold: 0.1, rootMargin: '0px 0px -36px 0px' }
+        { threshold: 0.08, rootMargin: '0px 0px -20px 0px' }
     );
 
     targets.forEach((el) => {
