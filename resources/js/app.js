@@ -90,6 +90,47 @@ function initScrollReveal() {
     });
 }
 
+function initHeroCursorMotion() {
+    const prefersMotion = window.matchMedia?.('(prefers-reduced-motion: no-preference)')?.matches ?? false;
+    const finePointer = window.matchMedia?.('(pointer: fine)')?.matches ?? false;
+    if (!prefersMotion || !finePointer) {
+        return;
+    }
+
+    const stage = document.querySelector('.hero-interactive-stage');
+    if (!stage) return;
+
+    let rafId = null;
+    let targetX = 0;
+    let targetY = 0;
+
+    const applyVars = () => {
+        stage.style.setProperty('--mx', targetX.toFixed(3));
+        stage.style.setProperty('--my', targetY.toFixed(3));
+        rafId = null;
+    };
+
+    stage.addEventListener('pointermove', (event) => {
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        targetX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+        targetY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+
+        if (!rafId) {
+            rafId = window.requestAnimationFrame(applyVars);
+        }
+    });
+
+    stage.addEventListener('pointerleave', () => {
+        targetX = 0;
+        targetY = 0;
+        if (!rafId) {
+            rafId = window.requestAnimationFrame(applyVars);
+        }
+    });
+}
+
 document.addEventListener('alpine:init', () => {
     Alpine.data('hostaraApp', (config) => ({
         billingCycle: config.defaultCycle || 'monthly',
@@ -773,6 +814,7 @@ Alpine.start();
 function onReady() {
     renderLucideIcons();
     initScrollReveal();
+    initHeroCursorMotion();
 }
 
 if (document.readyState === 'loading') {

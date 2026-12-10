@@ -1,8 +1,8 @@
 @props(['features'])
 
-<section class="bg-[#F3EFFF]/60 py-12 md:py-16 lg:py-20">
-    <div class="hostara-container grid grid-cols-1 items-center gap-10 lg:min-h-[480px] lg:grid-cols-12 lg:gap-12">
-        <div class="lg:col-span-7">
+<section class="relative overflow-hidden bg-[#F3EFFF]/60 py-12 md:py-16 lg:py-20">
+    <div class="hostara-container grid grid-cols-1 items-center gap-10 lg:min-h-[480px] lg:grid-cols-12 lg:gap-8">
+        <div class="lg:col-span-6">
             <p class="text-sm font-bold uppercase tracking-wider text-[#7047EB]">
                 Shared Hosting
             </p>
@@ -34,15 +34,21 @@
             </div>
         </div>
 
-        <div class="lg:col-span-5">
-            <img
-                src="{{ asset('images/hero-server.svg') }}"
-                width="600"
-                height="450"
-                fetchpriority="high"
-                alt="Ilustrasi server shared hosting Hostara dengan penyimpanan NVMe dan proteksi SSL"
-                class="hero-artwork-enter mx-auto h-auto w-full max-w-[520px] rounded-[20px] border border-[#E4E7EC] bg-white"
-            >
+        <div class="hero-interactive-stage relative -mb-12 flex items-end justify-center self-end md:-mb-16 lg:col-span-6 lg:-mb-20">
+            <div
+                aria-hidden="true"
+                class="hero-glow-layer pointer-events-none absolute inset-x-0 bottom-0 top-8 rounded-full bg-[#7047EB]/30 blur-3xl"
+            ></div>
+            <div class="hero-artwork-enter relative z-10 flex w-full justify-center lg:translate-x-4">
+                <img
+                    src="{{ asset('images/hero.png') }}"
+                    width="1200"
+                    height="800"
+                    fetchpriority="high"
+                    alt="Pengguna Hostara mengelola website bersama menggunakan laptop"
+                    class="hero-photo-layer block h-auto w-full max-w-[780px] object-contain object-bottom lg:w-[152%] lg:max-w-none"
+                >
+            </div>
         </div>
     </div>
 </section>
