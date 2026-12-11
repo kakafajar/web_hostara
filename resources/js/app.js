@@ -5,6 +5,8 @@ import {
     ArrowRight,
     Check,
     DatabaseBackup,
+    Eye,
+    EyeOff,
     Globe,
     HardDrive,
     Info,
@@ -27,6 +29,8 @@ const lucideIcons = {
     ArrowRight,
     Check,
     DatabaseBackup,
+    Eye,
+    EyeOff,
     Globe,
     HardDrive,
     Info,
@@ -97,41 +101,356 @@ function initHeroCursorMotion() {
         return;
     }
 
-    const stage = document.querySelector('.hero-interactive-stage');
-    if (!stage) return;
+    const stages = document.querySelectorAll('.hero-interactive-stage');
+    if (stages.length === 0) return;
 
-    let rafId = null;
-    let targetX = 0;
-    let targetY = 0;
+    stages.forEach((stage) => {
+        let rafId = null;
+        let targetX = 0;
+        let targetY = 0;
 
-    const applyVars = () => {
-        stage.style.setProperty('--mx', targetX.toFixed(3));
-        stage.style.setProperty('--my', targetY.toFixed(3));
-        rafId = null;
-    };
+        const applyVars = () => {
+            stage.style.setProperty('--mx', targetX.toFixed(3));
+            stage.style.setProperty('--my', targetY.toFixed(3));
+            rafId = null;
+        };
 
-    stage.addEventListener('pointermove', (event) => {
-        const rect = stage.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
+        stage.addEventListener('pointermove', (event) => {
+            const rect = stage.getBoundingClientRect();
+            if (!rect.width || !rect.height) return;
 
-        targetX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-        targetY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+            targetX = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+            targetY = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
 
-        if (!rafId) {
-            rafId = window.requestAnimationFrame(applyVars);
-        }
-    });
+            if (!rafId) {
+                rafId = window.requestAnimationFrame(applyVars);
+            }
+        });
 
-    stage.addEventListener('pointerleave', () => {
-        targetX = 0;
-        targetY = 0;
-        if (!rafId) {
-            rafId = window.requestAnimationFrame(applyVars);
-        }
+        stage.addEventListener('pointerleave', () => {
+            targetX = 0;
+            targetY = 0;
+            if (!rafId) {
+                rafId = window.requestAnimationFrame(applyVars);
+            }
+        });
     });
 }
 
 document.addEventListener('alpine:init', () => {
+    Alpine.data('hostaraAuthPage', (config) => ({
+        mode: config.mode === 'register' ? 'register' : 'login',
+        redirectUrl: config.redirectUrl || '/',
+        showLoginPassword: false,
+        showRegisterPassword: false,
+        loginForm: {
+            email: '',
+            password: '',
+            remember: false,
+        },
+        registerForm: {
+            name: '',
+            email: '',
+            password: '',
+            password_confirmation: '',
+        },
+        otpForm: {
+            email: '',
+            code: '',
+        },
+        otpCooldown: 0,
+        otpTimerId: null,
+        authStatus: 'idle',
+        authMessage: '',
+        authErrors: {},
+
+        switchMode(nextMode) {
+            this.mode = nextMode;
+            this.authStatus = 'idle';
+            this.authMessage = '';
+            this.authErrors = {};
+        },
+
+        startOtpCooldown(seconds = 60) {
+            if (this.otpTimerId) {
+                clearInterval(this.otpTimerId);
+                this.otpTimerId = null;
+            }
+            this.otpCooldown = Math.max(0, Number(seconds) || 0);
+            if (this.otpCooldown === 0) return;
+
+            this.otpTimerId = setInterval(() => {
+                if (this.otpCooldown > 0) {
+                    this.otpCooldown -= 1;
+                } else {
+                    clearInterval(this.otpTimerId);
+                    this.otpTimerId = null;
+                }
+            }, 1000);
+        },
+
+        enterOtpStep(email, message, cooldown = 60) {
+            this.otpForm.email = email;
+            this.otpForm.code = '';
+            this.mode = 'otp';
+            this.authErrors = {};
+            this.authStatus = 'info';
+            this.authMessage = message;
+            this.startOtpCooldown(cooldown);
+        },
+
+        async submitLogin() {
+            if (this.authStatus === 'loading') return;
+            this.authErrors = {};
+            this.authMessage = '';
+
+            if (!this.loginForm.email.trim()) {
+                this.authErrors.email = 'Alamat email wajib diisi.';
+            }
+            if (!this.loginForm.password) {
+                this.authErrors.password = 'Kata sandi wajib diisi.';
+            }
+            if (Object.keys(this.authErrors).length > 0) {
+                this.authStatus = 'error';
+                this.authMessage = 'Lengkapi email dan kata sandi Anda.';
+                return;
+            }
+
+            this.authStatus = 'loading';
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({
+                        email: this.loginForm.email.trim(),
+                        password: this.loginForm.password,
+                        remember: this.loginForm.remember,
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (response.status === 403 && data.requires_otp) {
+                    this.loginForm.password = '';
+                    this.enterOtpStep(data.email, data.message, data.resend_cooldown ?? 60);
+                    return;
+                }
+
+                if (response.status === 422 && data.errors) {
+                    const mapped = {};
+                    Object.entries(data.errors).forEach(([key, messages]) => {
+                        mapped[key] = Array.isArray(messages) ? messages[0] : messages;
+                    });
+                    this.authErrors = mapped;
+                    this.authStatus = 'error';
+                    this.authMessage = data.message || 'Email atau kata sandi tidak sesuai.';
+                    return;
+                }
+
+                if (response.status === 429) {
+                    this.authStatus = 'error';
+                    this.authMessage = 'Terlalu banyak percobaan login. Silakan tunggu sebentar.';
+                    return;
+                }
+
+                if (!response.ok || !data.authenticated) {
+                    this.authStatus = 'error';
+                    this.authMessage = data.message || 'Gagal masuk ke akun.';
+                    return;
+                }
+
+                window.location.href = this.redirectUrl;
+            } catch {
+                this.authStatus = 'error';
+                this.authMessage = 'Tidak dapat terhubung ke server. Silakan coba lagi.';
+            }
+        },
+
+        async submitRegister() {
+            if (this.authStatus === 'loading') return;
+            this.authErrors = {};
+            this.authMessage = '';
+
+            if (!this.registerForm.name.trim()) {
+                this.authErrors.name = 'Nama lengkap wajib diisi.';
+            }
+            if (!this.registerForm.email.trim()) {
+                this.authErrors.email = 'Alamat email wajib diisi.';
+            }
+            if (!this.registerForm.password || this.registerForm.password.length < 8) {
+                this.authErrors.password = 'Kata sandi minimal 8 karakter.';
+            }
+            if (this.registerForm.password !== this.registerForm.password_confirmation) {
+                this.authErrors.password_confirmation = 'Konfirmasi kata sandi tidak cocok.';
+            }
+            if (Object.keys(this.authErrors).length > 0) {
+                this.authStatus = 'error';
+                this.authMessage = 'Periksa kembali data pendaftaran Anda.';
+                return;
+            }
+
+            this.authStatus = 'loading';
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({
+                        name: this.registerForm.name.trim(),
+                        email: this.registerForm.email.trim(),
+                        password: this.registerForm.password,
+                        password_confirmation: this.registerForm.password_confirmation,
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (response.status === 422 && data.errors) {
+                    const mapped = {};
+                    Object.entries(data.errors).forEach(([key, messages]) => {
+                        mapped[key] = Array.isArray(messages) ? messages[0] : messages;
+                    });
+                    this.authErrors = mapped;
+                    this.authStatus = 'error';
+                    this.authMessage = data.message || 'Pendaftaran belum valid.';
+                    return;
+                }
+
+                if (response.status === 429) {
+                    this.authStatus = 'error';
+                    this.authMessage = 'Terlalu banyak percobaan pendaftaran. Silakan tunggu sebentar.';
+                    return;
+                }
+
+                if (data.requires_otp) {
+                    this.registerForm.password = '';
+                    this.registerForm.password_confirmation = '';
+                    this.enterOtpStep(data.email, data.message, data.resend_cooldown ?? 60);
+                    return;
+                }
+
+                if (!response.ok || !data.authenticated) {
+                    this.authStatus = 'error';
+                    this.authMessage = data.message || 'Gagal membuat akun.';
+                    return;
+                }
+
+                window.location.href = this.redirectUrl;
+            } catch {
+                this.authStatus = 'error';
+                this.authMessage = 'Tidak dapat terhubung ke server. Silakan coba lagi.';
+            }
+        },
+
+        async submitVerifyOtp() {
+            if (this.authStatus === 'loading') return;
+            this.authErrors = {};
+            this.authMessage = '';
+
+            const cleanOtp = this.otpForm.code.replace(/\D/g, '').slice(0, 6);
+            this.otpForm.code = cleanOtp;
+
+            if (cleanOtp.length !== 6) {
+                this.authErrors.otp = 'Masukkan 6 digit kode OTP dari email Anda.';
+                this.authStatus = 'error';
+                this.authMessage = 'Kode OTP harus 6 angka.';
+                return;
+            }
+
+            this.authStatus = 'loading';
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+            try {
+                const response = await fetch('/register/verify-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({
+                        email: this.otpForm.email,
+                        otp: cleanOtp,
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (!response.ok || !data.authenticated) {
+                    if (data.errors?.otp) {
+                        this.authErrors.otp = Array.isArray(data.errors.otp) ? data.errors.otp[0] : data.errors.otp;
+                    }
+                    this.authStatus = 'error';
+                    this.authMessage = data.message || 'Verifikasi kode OTP gagal.';
+                    return;
+                }
+
+                window.location.href = this.redirectUrl;
+            } catch {
+                this.authStatus = 'error';
+                this.authMessage = 'Tidak dapat terhubung ke server. Silakan coba lagi.';
+            }
+        },
+
+        async resendOtp() {
+            if (this.authStatus === 'loading' || this.otpCooldown > 0) return;
+            this.authErrors = {};
+            this.authStatus = 'loading';
+            this.authMessage = '';
+
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+            try {
+                const response = await fetch('/register/resend-otp', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({
+                        email: this.otpForm.email,
+                    }),
+                });
+
+                const data = await response.json();
+
+                if (response.status === 429) {
+                    this.authStatus = 'error';
+                    this.authMessage = data.message || 'Mohon tunggu sebelum meminta kode OTP baru.';
+                    if (data.resend_cooldown) {
+                        this.startOtpCooldown(data.resend_cooldown);
+                    }
+                    return;
+                }
+
+                if (!response.ok) {
+                    this.authStatus = 'error';
+                    this.authMessage = data.message || 'Gagal mengirim ulang kode OTP.';
+                    return;
+                }
+
+                this.authStatus = 'info';
+                this.authMessage = data.message;
+                this.startOtpCooldown(data.resend_cooldown ?? 60);
+            } catch {
+                this.authStatus = 'error';
+                this.authMessage = 'Tidak dapat terhubung ke server. Silakan coba lagi.';
+            }
+        },
+    }));
+
     Alpine.data('hostaraApp', (config) => ({
         billingCycle: config.defaultCycle || 'monthly',
         selectedPlanSlug: config.defaultPlanSlug || 'business',
@@ -227,7 +546,7 @@ document.addEventListener('alpine:init', () => {
             this.selectedPlanSlug = slug;
 
             if (!this.isAuthenticated) {
-                this.openAuthModal('login', true);
+                window.location.href = `/login?plan=${encodeURIComponent(slug)}`;
                 return;
             }
 

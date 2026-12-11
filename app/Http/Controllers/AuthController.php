@@ -5,7 +5,9 @@ namespace App\Http\Controllers;
 use App\Mail\RegisterOtpMail;
 use App\Models\EmailOtp;
 use App\Models\User;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -18,6 +20,32 @@ class AuthController extends Controller
     private const OTP_EXPIRES_MINUTES = 10;
     private const OTP_MAX_ATTEMPTS = 5;
     private const OTP_RESEND_COOLDOWN_SECONDS = 60;
+
+    public function showLogin(Request $request): View|RedirectResponse
+    {
+        if (Auth::check()) {
+            return redirect()->route('landing');
+        }
+
+        return view('auth.index', [
+            'brand' => config('hosting.brand'),
+            'initialMode' => 'login',
+            'planSlug' => $request->query('plan'),
+        ]);
+    }
+
+    public function showRegister(Request $request): View|RedirectResponse
+    {
+        if (Auth::check()) {
+            return redirect()->route('landing');
+        }
+
+        return view('auth.index', [
+            'brand' => config('hosting.brand'),
+            'initialMode' => 'register',
+            'planSlug' => $request->query('plan'),
+        ]);
+    }
 
     public function login(Request $request): JsonResponse
     {

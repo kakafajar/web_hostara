@@ -56,7 +56,7 @@ class LeadController extends Controller
             'plan_name' => $plan['name'],
             'billing_cycle' => $validated['billing_cycle'],
             'quoted_amount_idr' => $quotedAmount,
-            'message' => "Minat pemesanan paket {$plan['name']} ({$cycleLabel}, {$formattedAmount}) telah tercatat. Ini adalah pencatatan minat tahap MVP dan belum merupakan aktivasi atau pembayaran lunas.",
+            'message' => "Permintaan paket {$plan['name']} ({$cycleLabel}, {$formattedAmount}) telah tercatat. Tim kami akan menghubungi Anda melalui email untuk langkah aktivasi berikutnya.",
         ], 201);
     }
 }

@@ -10,7 +10,7 @@ return [
     ],
 
     'features' => [
-        'preview_mode' => (bool) env('HOSTING_PREVIEW_MODE', true),
+        'preview_mode' => (bool) env('HOSTING_PREVIEW_MODE', false),
         'promo_active' => (bool) env('HOSTING_PROMO_ACTIVE', false),
         'promo_text' => env('HOSTING_PROMO_TEXT', ''),
         'login_enabled' => (bool) env('HOSTING_LOGIN_ENABLED', true),
@@ -238,8 +238,8 @@ return [
         ],
         [
             'number' => '4',
-            'title' => 'Aktivasi Bertahap',
-            'description' => 'Pada tahap MVP, tim mengonfirmasi minat Anda secara manual. Aktivasi otomatis menunggu integrasi billing Fase 2.',
+            'title' => 'Konfirmasi & Aktivasi',
+            'description' => 'Tim kami memverifikasi pesanan dan domain Anda untuk proses konfirmasi tagihan serta aktivasi layanan.',
         ],
     ],
 
@@ -250,23 +250,23 @@ return [
         ],
         [
             'question' => 'Paket apa yang cocok untuk portfolio atau tugas kuliah?',
-            'answer' => 'Paket Starter dapat menjadi pilihan awal karena menyediakan 1 website, 1 GB NVMe, 1 akun email, dan SSL, sesuai dengan kapasitas simulasi yang tercantum.',
+            'answer' => 'Paket Starter cocok sebagai pilihan awal karena menyediakan 1 website, 1 GB NVMe, 1 akun email, dan sertifikat SSL.',
         ],
         [
             'question' => 'Apakah pendaftaran domain sudah termasuk dalam paket?',
-            'answer' => 'Ketersediaan promo atau bundel domain bergantung pada kebijakan dan integrasi registrar yang dikonfirmasi saat peluncuran resmi.',
+            'answer' => 'Ketersediaan promo atau bundel domain bergantung pada paket dan kebijakan promosi yang sedang berlaku.',
         ],
         [
             'question' => 'Apakah sertifikat SSL sudah tersedia di semua paket?',
-            'answer' => 'Ya, seluruh paket dari Starter hingga Professional pada katalog ini mencantumkan ketersediaan sertifikat SSL.',
+            'answer' => 'Ya, seluruh paket dari Starter hingga Professional menyertakan dukungan sertifikat SSL.',
         ],
         [
             'question' => 'Apakah paket bisa di-upgrade di kemudian hari?',
-            'answer' => 'Kebijakan dan prosedur upgrade paket akan diumumkan secara rinci bersamaan dengan aktivasi sistem billing pada Fase 2.',
+            'answer' => 'Anda dapat mengajukan penyesuaian kapasitas paket melalui tim layanan pelanggan kami sesuai kebutuhan pertumbuhan website Anda.',
         ],
         [
-            'question' => 'Bagaimana proses aktivasi dan pembayaran saat ini?',
-            'answer' => 'Halaman ini berada pada tahap MVP sehingga belum memproses pembayaran langsung atau provisioning otomatis. Anda dapat mengirim minat pemesanan untuk ditindaklanjuti saat sistem billing siap.',
+            'question' => 'Bagaimana proses pemesanan dan aktivasi layanan?',
+            'answer' => 'Pilih paket yang sesuai, masuk ke akun Anda, lalu kirimkan formulir pemesanan. Tim kami akan menindaklanjuti konfirmasi pembayaran dan aktivasi melalui email terdaftar.',
         ],
     ],
 ];

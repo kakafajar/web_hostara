@@ -34,7 +34,7 @@
             </div>
         </div>
 
-        <div class="hero-interactive-stage relative -mb-12 flex items-end justify-center self-end md:-mb-16 lg:col-span-6 lg:-mb-20">
+        <div class="hero-interactive-stage relative hidden items-end justify-center self-end lg:col-span-6 lg:-mb-20 lg:flex">
             <div
                 aria-hidden="true"
                 class="hero-glow-layer pointer-events-none absolute inset-x-0 bottom-0 top-8 rounded-full bg-[#7047EB]/30 blur-3xl"

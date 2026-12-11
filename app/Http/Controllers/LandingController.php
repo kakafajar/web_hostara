@@ -3,16 +3,20 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class LandingController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $plans = config('hosting.plans', []);
-        $defaultPlanSlug = array_key_exists('business', $plans)
-            ? 'business'
-            : (string) array_key_first($plans);
+        $requestedPlan = (string) $request->query('plan', '');
+        $defaultPlanSlug = array_key_exists($requestedPlan, $plans)
+            ? $requestedPlan
+            : (array_key_exists('business', $plans)
+                ? 'business'
+                : (string) array_key_first($plans));
         $user = Auth::user();
 
         return view('landing.index', [

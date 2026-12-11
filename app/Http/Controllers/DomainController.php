@@ -41,7 +41,7 @@ class DomainController extends Controller
             return response()->json([
                 'status' => 'not_configured',
                 'domain' => $domain,
-                'message' => "Pengecekan ketersediaan untuk {$domain} belum terhubung ke API registrar pada tahap MVP. Anda tetap dapat mencantumkan domain ini pada formulir minat pemesanan.",
+                'message' => "Pengecekan ketersediaan otomatis untuk {$domain} belum terhubung ke API registrar. Anda tetap dapat mencantumkan domain ini pada formulir pemesanan.",
             ]);
         }
 

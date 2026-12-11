@@ -1,6 +1,6 @@
 <section class="bg-[#F8FAFC] py-12 md:py-20">
     <div class="hostara-container grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-        <div class="reveal-on-scroll lg:col-span-6">
+        <div class="reveal-on-scroll hidden lg:col-span-6 lg:block">
             <img
                 src="{{ asset('images/why-hosting.svg') }}"
                 width="560"

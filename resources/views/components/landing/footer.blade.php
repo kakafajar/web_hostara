@@ -6,7 +6,7 @@
             <div>
                 <p class="text-xl font-extrabold tracking-tight text-white">{{ $brand['name'] }}</p>
                 <p class="mt-3 text-sm leading-[22px] text-[#D0D5DD]">
-                    {{ $brand['tagline'] }}. Halaman MVP untuk pengenalan paket shared hosting dan pencatatan minat pemesanan.
+                    {{ $brand['tagline'] }}. Layanan shared hosting dengan penyimpanan NVMe, SSL, dan pengelolaan terpusat.
                 </p>
             </div>
 
@@ -39,7 +39,7 @@
                     <li>
                         <button
                             type="button"
-                            @click="openLegalModal('Kebijakan Privasi MVP', 'Data nama, alamat email, pilihan paket, dan domain opsional yang Anda kirimkan melalui formulir minat hanya digunakan untuk menindaklanjuti permintaan informasi atau pemesanan paket Hostara. Halaman ini tidak mengumpulkan data kartu kredit atau pembayaran.')"
+                            @click="openLegalModal('Kebijakan Privasi', 'Data nama, alamat email, pilihan paket, dan domain opsional yang Anda kirimkan melalui formulir pemesanan hanya digunakan untuk menindaklanjuti permintaan layanan Hostara Anda.')"
                             class="text-left hover:text-white"
                         >
                             Kebijakan Privasi
@@ -48,10 +48,10 @@
                     <li>
                         <button
                             type="button"
-                            @click="openLegalModal('Ketentuan Layanan MVP', 'Seluruh harga dan spesifikasi paket pada tahap MVP bersifat simulasi awal hingga dikonfirmasi secara resmi saat peluncuran sistem billing. Pengiriman formulir minat belum merupakan aktivasi hosting atau tagihan lunas.')"
+                            @click="openLegalModal('Ketentuan Layanan', 'Pemesanan paket diproses sesuai spesifikasi katalog dan konfirmasi tim kami melalui email akun terdaftar Anda.')"
                             class="text-left hover:text-white"
                         >
-                            Ketentuan Layanan MVP
+                            Ketentuan Layanan
                         </button>
                     </li>
                 </ul>

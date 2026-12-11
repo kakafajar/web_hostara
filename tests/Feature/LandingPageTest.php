@@ -33,6 +33,19 @@ class LandingPageTest extends TestCase
         $response->assertSee('href="#faq"', false);
     }
 
+    public function test_login_and_register_pages_render_correctly(): void
+    {
+        $this->get('/login')
+            ->assertStatus(200)
+            ->assertSee('Selamat Datang di Hostara')
+            ->assertSee('images/login.png', false);
+
+        $this->get('/register')
+            ->assertStatus(200)
+            ->assertSee('Daftar Akun Hostara')
+            ->assertSee('images/login.png', false);
+    }
+
     public function test_domain_check_returns_honest_not_configured_status_in_mvp(): void
     {
         Config::set('hosting.features.domain_api_enabled', false);

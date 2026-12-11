@@ -31,20 +31,18 @@
         <div class="hidden items-center gap-2.5 md:flex">
             <template x-if="!isAuthenticated">
                 <div class="flex items-center gap-2.5">
-                    <button
-                        type="button"
-                        @click="openAuthModal('login')"
+                    <a
+                        href="{{ route('login') }}"
                         class="inline-flex min-h-[44px] items-center rounded-[10px] px-3.5 text-sm font-semibold text-[#101828] transition-colors hover:bg-[#F8FAFC]"
                     >
                         Login
-                    </button>
-                    <button
-                        type="button"
-                        @click="openAuthModal('register')"
+                    </a>
+                    <a
+                        href="{{ route('register') }}"
                         class="inline-flex min-h-[44px] items-center rounded-[10px] border border-[#E4E7EC] bg-white px-4 text-sm font-semibold text-[#101828] transition-colors hover:border-[#7047EB] hover:text-[#7047EB]"
                     >
                         Register
-                    </button>
+                    </a>
                 </div>
             </template>
 
@@ -111,12 +109,12 @@
 
             <template x-if="!isAuthenticated">
                 <div class="mt-2 grid grid-cols-2 gap-2 border-t border-[#E4E7EC] pt-3">
-                    <button type="button" @click="openAuthModal('login')" class="flex min-h-[44px] items-center justify-center rounded-[10px] border border-[#E4E7EC] text-sm font-semibold text-[#101828] hover:bg-[#F8FAFC]">
+                    <a href="{{ route('login') }}" @click="closeMobileMenu()" class="flex min-h-[44px] items-center justify-center rounded-[10px] border border-[#E4E7EC] text-sm font-semibold text-[#101828] hover:bg-[#F8FAFC]">
                         Login
-                    </button>
-                    <button type="button" @click="openAuthModal('register')" class="flex min-h-[44px] items-center justify-center rounded-[10px] border border-[#E4E7EC] text-sm font-semibold text-[#101828] hover:border-[#7047EB] hover:text-[#7047EB]">
+                    </a>
+                    <a href="{{ route('register') }}" @click="closeMobileMenu()" class="flex min-h-[44px] items-center justify-center rounded-[10px] border border-[#E4E7EC] text-sm font-semibold text-[#101828] hover:border-[#7047EB] hover:text-[#7047EB]">
                         Register
-                    </button>
+                    </a>
                 </div>
             </template>
 

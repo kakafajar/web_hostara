@@ -12,7 +12,7 @@
         </div>
 
         <div class="mt-10 grid grid-cols-1 items-end gap-8 lg:grid-cols-12 lg:items-center">
-            <div class="reveal-on-scroll relative -mb-4 flex items-end justify-center lg:col-span-5 lg:-mb-20 lg:self-end">
+            <div class="reveal-on-scroll relative hidden items-end justify-center lg:col-span-5 lg:-mb-20 lg:flex lg:self-end">
                 <div
                     aria-hidden="true"
                     class="pointer-events-none absolute inset-x-4 bottom-0 top-6 rounded-full bg-[#7047EB]/25 blur-3xl"

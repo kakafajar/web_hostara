@@ -42,7 +42,7 @@
                 </div>
 
                 <div class="mt-4 rounded-[10px] border border-[#E4E7EC] bg-[#F3EFFF]/60 p-4 text-xs leading-[20px] text-[#475467]">
-                    Formulir ini mencatat minat pemesanan tahap MVP. Tidak ada pemotongan biaya atau aktivasi otomatis yang dilakukan dari halaman ini.
+                    Total tagihan dihitung berdasarkan katalog paket resmi. Tim kami akan menghubungi Anda melalui email untuk konfirmasi dan aktivasi.
                 </div>
             </div>
 
@@ -66,20 +66,18 @@
                         <strong class="text-[#101828]" x-text="currentPlan ? currentPlan.name : ''"></strong>.
                     </p>
                     <div class="mt-5 flex flex-col gap-3 sm:flex-row">
-                        <button
-                            type="button"
-                            @click="openAuthModal('login', true)"
+                        <a
+                            :href="'{{ route('login') }}?plan=' + encodeURIComponent(selectedPlanSlug)"
                             class="btn-primary !min-h-[44px] !px-5 !text-sm"
                         >
                             Login Sekarang
-                        </button>
-                        <button
-                            type="button"
-                            @click="openAuthModal('register', true)"
+                        </a>
+                        <a
+                            :href="'{{ route('register') }}?plan=' + encodeURIComponent(selectedPlanSlug)"
                             class="btn-secondary !min-h-[44px] !px-5 !text-sm"
                         >
                             Daftar Akun Baru
-                        </button>
+                        </a>
                     </div>
                 </div>
 

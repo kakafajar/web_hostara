@@ -36,6 +36,5 @@
         </main>
 
         <x-landing.footer :brand="$brand" />
-        <x-landing.auth-modal :brand="$brand" />
     </div>
 @endsection

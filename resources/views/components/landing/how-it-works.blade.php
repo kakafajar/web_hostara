@@ -4,7 +4,7 @@
     <div class="hostara-container">
         <div class="max-w-[640px]">
             <h2 class="text-[28px] font-bold leading-[36px] text-[#101828] md:text-[36px] md:leading-[44px]">
-                Alur Pemesanan Tahap MVP
+                Alur Pemesanan Layanan
             </h2>
             <p class="mt-3 text-base leading-[26px] text-[#475467]">
                 Empat langkah sederhana dari memilih paket hingga pencatatan minat pemesanan.
