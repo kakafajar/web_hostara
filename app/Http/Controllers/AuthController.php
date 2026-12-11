@@ -79,7 +79,9 @@ class AuthController extends Controller
                 try {
                     $this->issueAndSendOtp($user);
                     $cooldownRemaining = self::OTP_RESEND_COOLDOWN_SECONDS;
-                } catch (Throwable) {
+                } catch (Throwable $e) {
+                    report($e);
+
                     return response()->json([
                         'authenticated' => false,
                         'message' => 'Gagal mengirim kode OTP ke email Anda. Periksa konfigurasi SMTP.',
@@ -168,7 +170,9 @@ class AuthController extends Controller
 
         try {
             $this->issueAndSendOtp($user);
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            report($e);
+
             return response()->json([
                 'authenticated' => false,
                 'message' => 'Akun belum dapat mengirim email OTP. Periksa konfigurasi layanan email (SMTP) pada server.',
@@ -298,7 +302,9 @@ class AuthController extends Controller
 
         try {
             $this->issueAndSendOtp($user);
-        } catch (Throwable) {
+        } catch (Throwable $e) {
+            report($e);
+
             return response()->json([
                 'message' => 'Gagal mengirim ulang kode OTP. Periksa konfigurasi SMTP.',
             ], 500);
