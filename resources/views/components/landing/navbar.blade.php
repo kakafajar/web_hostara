@@ -48,7 +48,23 @@
 
             <template x-if="isAuthenticated">
                 <div class="flex items-center gap-2.5">
-                    <span class="rounded-[10px] bg-[#F3EFFF] px-3 py-2 text-sm font-semibold text-[#7047EB]" x-text="authUser?.name"></span>
+                    <template x-if="authUser?.is_admin">
+                        <a
+                            href="{{ route('admin.dashboard') }}"
+                            class="inline-flex min-h-[44px] items-center rounded-[10px] border border-[#7047EB]/30 bg-[#F3EFFF] px-3.5 text-sm font-semibold text-[#7047EB] transition-colors hover:bg-[#E7DEFF]"
+                        >
+                            Admin Panel
+                        </a>
+                    </template>
+                    <template x-if="!authUser?.is_admin">
+                        <a
+                            href="{{ route('customer.dashboard') }}"
+                            class="inline-flex min-h-[44px] items-center rounded-[10px] border border-[#7047EB]/30 bg-[#F3EFFF] px-3.5 text-sm font-semibold text-[#7047EB] transition-colors hover:bg-[#E7DEFF]"
+                        >
+                            Dashboard
+                        </a>
+                    </template>
+                    <span class="rounded-[10px] bg-[#F8FAFC] px-3 py-2 text-sm font-semibold text-[#101828]" x-text="authUser?.name"></span>
                     <button
                         type="button"
                         @click="logout()"
@@ -119,11 +135,23 @@
             </template>
 
             <template x-if="isAuthenticated">
-                <div class="mt-2 flex items-center justify-between gap-2 border-t border-[#E4E7EC] pt-3">
-                    <span class="text-sm font-semibold text-[#7047EB]" x-text="authUser?.name"></span>
-                    <button type="button" @click="logout()" class="min-h-[44px] rounded-[10px] border border-[#E4E7EC] px-4 text-sm font-semibold text-[#475467] hover:text-[#B42318]">
-                        Keluar
-                    </button>
+                <div class="mt-2 space-y-2 border-t border-[#E4E7EC] pt-3">
+                    <template x-if="authUser?.is_admin">
+                        <a href="{{ route('admin.dashboard') }}" class="flex min-h-[44px] items-center justify-center rounded-[10px] bg-[#F3EFFF] text-sm font-semibold text-[#7047EB]">
+                            Admin Panel
+                        </a>
+                    </template>
+                    <template x-if="!authUser?.is_admin">
+                        <a href="{{ route('customer.dashboard') }}" class="flex min-h-[44px] items-center justify-center rounded-[10px] bg-[#F3EFFF] text-sm font-semibold text-[#7047EB]">
+                            Dashboard
+                        </a>
+                    </template>
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-sm font-semibold text-[#101828]" x-text="authUser?.name"></span>
+                        <button type="button" @click="logout()" class="min-h-[44px] rounded-[10px] border border-[#E4E7EC] px-4 text-sm font-semibold text-[#475467] hover:text-[#B42318]">
+                            Keluar
+                        </button>
+                    </div>
                 </div>
             </template>
 

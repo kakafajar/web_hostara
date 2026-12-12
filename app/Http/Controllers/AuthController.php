@@ -71,6 +71,16 @@ class AuthController extends Controller
             ], 422);
         }
 
+        if (! $user->is_active) {
+            return response()->json([
+                'authenticated' => false,
+                'message' => 'Akun Anda sedang dinonaktifkan oleh admin. Silakan hubungi tim Hostara.',
+                'errors' => [
+                    'email' => ['Akun ini sedang dinonaktifkan.'],
+                ],
+            ], 403);
+        }
+
         if ($user->email_verified_at === null) {
             $existingOtp = EmailOtp::where('user_id', $user->id)->latest('id')->first();
             $cooldownRemaining = $this->getCooldownRemaining($existingOtp);
@@ -107,7 +117,11 @@ class AuthController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'is_admin' => $user->isAdmin(),
             ],
+            'redirect_url' => $user->isAdmin()
+                ? route('admin.dashboard')
+                : route('customer.dashboard'),
             'csrf_token' => csrf_token(),
             'message' => 'Berhasil masuk ke akun Anda.',
         ]);

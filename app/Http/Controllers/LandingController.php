@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Plan;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -10,7 +11,7 @@ class LandingController extends Controller
 {
     public function index(Request $request): View
     {
-        $plans = config('hosting.plans', []);
+        $plans = Plan::getActiveCatalog();
         $requestedPlan = (string) $request->query('plan', '');
         $defaultPlanSlug = array_key_exists($requestedPlan, $plans)
             ? $requestedPlan
@@ -35,6 +36,7 @@ class LandingController extends Controller
                 'id' => $user->id,
                 'name' => $user->name,
                 'email' => $user->email,
+                'is_admin' => $user->isAdmin(),
             ] : null,
         ]);
     }

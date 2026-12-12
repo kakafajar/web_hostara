@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreLeadRequest;
 use App\Models\Lead;
+use App\Models\Plan;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Schema;
 use Throwable;
@@ -13,7 +14,15 @@ class LeadController extends Controller
     public function store(StoreLeadRequest $request): JsonResponse
     {
         $validated = $request->validated();
-        $plan = config("hosting.plans.{$validated['plan_slug']}");
+        $catalog = Plan::getActiveCatalog();
+        $plan = $catalog[$validated['plan_slug']] ?? null;
+
+        if (! $plan) {
+            return response()->json([
+                'saved' => false,
+                'message' => 'Paket hosting yang dipilih tidak tersedia.',
+            ], 422);
+        }
 
         // Hitung total tagihan di server berdasarkan katalog agar tidak bisa dimanipulasi dari client.
         $quotedAmount = $validated['billing_cycle'] === 'yearly'
@@ -31,6 +40,7 @@ class LeadController extends Controller
 
         try {
             $lead = Lead::create([
+                'user_id' => $request->user()?->id,
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'plan_slug' => $validated['plan_slug'],

@@ -93,3 +93,10 @@ Gunakan ilustrasi server orisinal atau berlisensi, rasio 4:3, WebP/AVIF, dimensi
 
 ## 9. Instruksi implementasi AI agent
 Implementasikan setiap section sebagai Blade component/partial terpisah, Tailwind utility dan token CSS terpusat, Alpine untuk toggle/menu/FAQ. Jangan gunakan inline style kecuali kebutuhan dinamis yang terjustifikasi. Data paket dari config/hosting.php. Gunakan tautan anchor nyata, bukan href="#". Jangan membuat tombol tidak berfungsi. Buat preview mode yang menandai data demo dan production mode yang menyembunyikan klaim tidak terverifikasi. Uji semua breakpoint, focus, contrast, build dan aksesibilitas. Ikuti PRD untuk batasan backend, integrasi dan data. Jangan menyalin kode sumber referensi.
+
+## 10. Admin Dashboard UI Specification
+Mengadopsi struktur dashboard modern dengan sidebar berwarna di kiri dan area konten putih bersih di kanan, tetap menggunakan identitas visual Hostara:
+- **Sidebar Kiri**: Lebar 240px pada desktop (menjadi drawer slide-over pada mobile dengan tombol menu `aria-expanded` dan tutup `Escape`), latar solid `--primary` (`#7047EB`), wordmark Hostara putih di atas. Item navigasi aktif memakai gaya tab cutout putih (`bg-white text-[#7047EB] rounded-l-full`) yang menyatu dengan panel konten utama; item non-aktif memakai teks putih `text-white/85`.
+- **Area Konten Utama**: Latar putih bersih (`#FFFFFF`) di dalam frame lembut `#F8FAFC`. Header halaman menampilkan `<h1>` judul menu, subjudul jumlah data nyata dari database, serta profil admin dan tautan kembali ke website publik.
+- **Tab Filter & Tabel Kartu Terpisah**: Tab filter status bergaya underline (garis bawah aktif `--primary` `#7047EB`). Daftar data menggunakan baris kartu terpisah (`border-spacing-y`, `rounded-[12px]`, border `#E4E7EC`) dengan sorotan aktif/hover `#7047EB` berteks putih untuk baris yang sedang dipilih atau disorot kursor, indikator status dengan titik warna + teks yang jelas, dan tombol aksi nyata (edit, ubah status, lihat detail).
+- **Kejujuran Data**: Kartu ringkasan hanya menampilkan metrik nyata dari database (tanpa grafik atau angka fiktif), dan setiap tabel wajib memiliki empty state yang jelas.

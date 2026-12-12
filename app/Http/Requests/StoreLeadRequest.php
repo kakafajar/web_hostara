@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Plan;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -24,7 +25,7 @@ class StoreLeadRequest extends FormRequest
 
     public function rules(): array
     {
-        $planSlugs = array_keys(config('hosting.plans', []));
+        $planSlugs = array_keys(Plan::getActiveCatalog());
         $cycles = array_keys(config('hosting.billing_cycles', []));
 
         return [

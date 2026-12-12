@@ -2,48 +2,70 @@ import './bootstrap';
 import Alpine from 'alpinejs';
 import {
     AlertCircle,
+    ArrowLeft,
     ArrowRight,
     Check,
+    ChevronDown,
     DatabaseBackup,
+    ExternalLink,
     Eye,
     EyeOff,
     Globe,
     HardDrive,
     Info,
+    LayoutDashboard,
     LifeBuoy,
     Loader2,
+    LogOut,
     Mail,
     Menu,
     Minus,
+    Package,
+    Pencil,
     Plus,
+    RefreshCw,
     Search,
     Server,
     ShieldCheck,
+    ShoppingCart,
     SlidersHorizontal,
+    Users,
+    Wrench,
     X,
     createIcons,
 } from 'lucide';
 
 const lucideIcons = {
     AlertCircle,
+    ArrowLeft,
     ArrowRight,
     Check,
+    ChevronDown,
     DatabaseBackup,
+    ExternalLink,
     Eye,
     EyeOff,
     Globe,
     HardDrive,
     Info,
+    LayoutDashboard,
     LifeBuoy,
     Loader2,
+    LogOut,
     Mail,
     Menu,
     Minus,
     Plus,
+    Package,
+    Pencil,
+    RefreshCw,
     Search,
     Server,
     ShieldCheck,
+    ShoppingCart,
     SlidersHorizontal,
+    Users,
+    Wrench,
     X,
 };
 
@@ -265,7 +287,9 @@ document.addEventListener('alpine:init', () => {
                     return;
                 }
 
-                window.location.href = this.redirectUrl;
+                window.location.href = this.redirectUrl.includes('plan=')
+                    ? this.redirectUrl
+                    : (data.redirect_url || this.redirectUrl);
             } catch {
                 this.authStatus = 'error';
                 this.authMessage = 'Tidak dapat terhubung ke server. Silakan coba lagi.';
@@ -346,7 +370,9 @@ document.addEventListener('alpine:init', () => {
                     return;
                 }
 
-                window.location.href = this.redirectUrl;
+                window.location.href = this.redirectUrl.includes('plan=')
+                    ? this.redirectUrl
+                    : (data.redirect_url || this.redirectUrl);
             } catch {
                 this.authStatus = 'error';
                 this.authMessage = 'Tidak dapat terhubung ke server. Silakan coba lagi.';
@@ -396,7 +422,9 @@ document.addEventListener('alpine:init', () => {
                     return;
                 }
 
-                window.location.href = this.redirectUrl;
+                window.location.href = this.redirectUrl.includes('plan=')
+                    ? this.redirectUrl
+                    : (data.redirect_url || this.redirectUrl);
             } catch {
                 this.authStatus = 'error';
                 this.authMessage = 'Tidak dapat terhubung ke server. Silakan coba lagi.';

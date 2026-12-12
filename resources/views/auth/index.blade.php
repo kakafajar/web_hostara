@@ -9,7 +9,7 @@
             'planSlug' => $planSlug,
             'redirectUrl' => $planSlug
                 ? route('landing', ['plan' => $planSlug]) . '#pesan'
-                : route('landing'),
+                : route('customer.dashboard'),
         ];
     @endphp
 

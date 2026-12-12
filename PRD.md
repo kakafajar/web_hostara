@@ -1,91 +1,135 @@
-# Product Requirements Document — NexaHost
+# Product Requirements Document — Hostara
 
-Status: Draft MVP | Bahasa: Indonesia | Brand sementara: NexaHost
+Status: Fase 2 Draft (Dashboard Admin & Dashboard Pelanggan) | Bahasa: Indonesia | Brand: Hostara
 
-## 1. Ringkasan produk
-Landing page penjualan shared hosting untuk pasar Indonesia. Referensi struktur: https://www.rumahweb.com/ dan https://www.rumahweb.com/hosting-murah/. Adaptasi pola navigasi, promosi, pencarian domain dan informasi produk tanpa menyalin logo, aset, teks atau identitas visual pihak lain.
+---
 
-## 2. Tujuan dan metrik
-- Membantu pengunjung memahami perbedaan paket dan memilih paket yang cocok.
-- Mengarahkan pengguna ke pemesanan atau konsultasi yang benar-benar tersedia.
-- Ukur klik CTA, pemilihan paket, pencarian domain, dan konversi checkout apabila integrasi tersedia. Target awal usulan: LCP <= 2,5 detik, CLS <= 0,1, INP <= 200 ms pada persentil ke-75 setelah data lapangan tersedia.
+## Ringkasan Fase 1 (Sudah Diimplementasikan)
+- Landing page penjualan shared hosting (`GET /`) dengan katalog 4 paket (`Starter`, `Personal`, `Business`, `Professional`), toggle periode Bulanan/Tahunan, tabel perbandingan, fitur, use case, FAQ accordion, dan animasi modern.
+- Autentikasi halaman penuh (`GET /login`, `GET /register`) lengkap dengan verifikasi kode OTP 6 digit via email (SMTP Brevo/Resend free tier) dan proteksi pemesanan wajib login (`POST /leads`).
 
-## 3. Persona
-- Mahasiswa: portfolio dan proyek kuliah dengan anggaran terbatas.
-- UMKM: profil perusahaan, katalog, email bisnis.
-- Freelancer/developer: beberapa website klien dengan kebutuhan PHP dan database.
-- Blogger: instalasi CMS sederhana.
+---
 
-## 4. Scope
-MVP: satu landing page publik, data paket terpusat, navigasi anchor, pilihan periode, perbandingan paket, form minat pemesanan, pencarian domain dengan status integrasi yang jujur, FAQ dan tautan kontak. Tidak termasuk panel pelanggan, pembayaran nyata, registrasi domain, provisioning, autentikasi, atau dashboard admin. Fase 2: billing WHMCS atau backend order, payment gateway, registrar, WHM/cPanel provisioning, portal pelanggan.
+## 1. Ringkasan Produk Fase 2 (Dashboard Admin & Pelanggan)
+Menambahkan **Dashboard Admin** untuk mengelola katalog harga & spesifikasi paket hosting secara dinamis, mengelola akun pelanggan, serta memantau dan memperbarui status pesanan. Di sisi pengguna, ditambahkan **Dashboard Pelanggan** agar pelanggan yang sudah login dan terverifikasi dapat melihat status pesanan layanan dan mengelola profil akunnya.
 
-## 5. Functional requirements
-| ID | Requirement | Acceptance criteria |
+## 2. Tujuan dan Metrik
+- Memungkinkan pemilik bisnis mengubah harga, spesifikasi, dan status aktif paket hosting langsung dari Dashboard Admin tanpa mengubah file kode/konfigurasi.
+- Memberikan kendali pengelolaan akun pelanggan (pencarian, verifikasi, aktivasi/penangguhan akun) serta tindak lanjut status pesanan secara terpusat.
+- Memberikan transparansi status pesanan kepada pelanggan melalui Dashboard Pelanggan setelah login.
+
+## 3. Persona dan Hak Akses (Role)
+- **Admin (`role: admin`)**: Pemilik/pengelola Hostara yang mengatur katalog paket, harga, status pesanan, dan akun pelanggan melalui `/admin`.
+- **Pelanggan (`role: customer`)**: Pengguna terdaftar yang terverifikasi OTP untuk memesan paket hosting dan memantau status pesanannya melalui `/dashboard`.
+
+## 4. Scope Fase 2
+**Termasuk dalam Fase 2:**
+- Pemisahan hak akses berbasis role (`admin` dan `customer`) dengan middleware proteksi route.
+- **Dashboard Admin (`/admin`)**:
+  - Ringkasan metrik nyata berbasis database (jumlah paket aktif, jumlah pelanggan terdaftar, jumlah pesanan baru, jumlah pesanan selesai) — tanpa angka atau grafik fiktif.
+  - **Manajemen Paket & Harga (`/admin/plans`)**: Lihat daftar paket, tambah paket, edit harga bulanan/tahunan & spesifikasi (website, NVMe, email, SSL, backup, badge rekomendasi, urutan tampil), serta aktif/nonaktifkan paket. Perubahan langsung tampil di landing page (`/`).
+  - **Manajemen Akun Pelanggan (`/admin/customers`)**: Daftar akun pelanggan, cari berdasarkan nama/email, lihat detail pelanggan beserta riwayat pesanannya, ubah status aktif/nonaktif akun (`is_active`), dan status verifikasi email.
+  - **Manajemen Pesanan/Minat (`/admin/orders`)**: Daftar pesanan masuk (`leads`), filter status, perbarui status (`new`, `contacted`, `pending_payment`, `active`, `closed`), dan tambahkan catatan internal admin.
+- **Dashboard Pelanggan (`/dashboard`)**:
+  - Ringkasan status akun dan daftar pesanan paket milik pelanggan yang sedang login (mencegah akses data milik pengguna lain / IDOR).
+  - Tombol langsung untuk memilih/memesan paket baru menuju `/#hosting`.
+  - Pengelolaan profil dasar (ubah nama dan ganti kata sandi).
+
+**Tidak termasuk pada Fase 2 ini (menunggu persetujuan terpisah):**
+- Integrasi Payment Gateway otomatis (Midtrans/Xendit/Tripay).
+- Provisioning server otomatis ke WHM/cPanel atau registrar domain.
+
+## 5. Functional Requirements
+
+### A. Autentikasi & Otorisasi
+| ID | Requirement | Acceptance Criteria |
 |---|---|---|
-| FR01 | Promo bar dan navbar | Menu desktop dan mobile berfungsi, tautan menuju section nyata; promo hanya tampil bila aktif. |
-| FR02 | Hero | Headline, harga dengan periode yang jelas, CTA menuju pricing, ilustrasi ringan. |
-| FR03 | Domain search | Input label, ekstensi, validasi server dan client; jika API tidak tersedia tampilkan status belum terhubung, bukan hasil palsu. |
-| FR04 | Trust section | Hanya tampilkan teknologi/partner dan statistik yang sudah terverifikasi. |
-| FR05 | Pricing | Empat paket, harga IDR, pilihan bulanan/tahunan, total tagihan dan renewal jika tersedia; tanpa diskon fiktif. |
-| FR06 | Comparison | Bandingkan kapasitas, jumlah website, email, SSL dan backup; mobile dapat scroll dengan label jelas. |
-| FR07 | Benefits | Jelaskan storage, keamanan, control panel dan support sesuai layanan aktual. |
-| FR08 | Use cases | Tautkan persona ke paket yang sesuai. |
-| FR09 | How it works | Pilih paket, domain, pesan, aktivasi; jelaskan bahwa aktivasi bergantung integrasi. |
-| FR10 | Testimonials | Sembunyikan section sampai testimoni asli dan izin tersedia. |
-| FR11 | FAQ | Accordion dapat dioperasikan keyboard dan screen reader. |
-| FR12 | Order interest | Pilih paket dan periode; ringkasan order; form nama/email/domain opsional; validasi, CSRF dan rate limit. Jika penyimpanan belum aktif, jangan klaim berhasil. |
-| FR13 | Final CTA dan footer | CTA kembali ke pricing; kontak, kebijakan dan tautan legal aktual. Jangan gunakan link mati. |
-| FR14 | Login | Hanya tampil jika portal pelanggan sudah ada. |
+| FR-A01 | Role dan status akun | Tabel `users` memiliki `role` (`admin` / `customer`) dan `is_active` (`boolean`). Akun yang dinonaktifkan (`is_active = false`) ditolak saat login dengan pesan jelas. |
+| FR-A02 | Proteksi route Admin | Seluruh route `/admin/*` dilindungi middleware `auth` + `admin`. Pengguna dengan role `customer` mendapat respons `403 Forbidden`. |
+| FR-A03 | Pengalihan setelah login | Pengguna `admin` dapat masuk ke `/admin`; pengguna `customer` diarahkan ke `/dashboard` (atau ke `#pesan` bila membawa parameter `?plan=`). |
 
-## 6. Katalog paket (data simulasi)
-| Paket | Bulanan | Tahunan (12x, tanpa diskon) | Website | NVMe | Email | SSL | Backup |
-|---|---:|---:|---:|---:|---:|---|---|
-| Starter | 10000 | 120000 | 1 | 1 GB | 1 | Ya | Belum ditetapkan |
-| Personal | 20000 | 240000 | 3 | 5 GB | 5 | Ya | Belum ditetapkan |
-| Business | 35000 | 420000 | 10 | 15 GB | 20 | Ya | Ya (jadwal TBD) |
-| Professional | 65000 | 780000 | 25 | 30 GB | 50 | Ya | Ya (jadwal TBD) |
+### B. Dashboard Admin — Paket & Harga
+| ID | Requirement | Acceptance Criteria |
+|---|---|---|
+| FR-A04 | Daftar paket hosting | Admin melihat seluruh paket beserta harga bulanan, tahunan, status aktif/nonaktif, dan tanda rekomendasi. |
+| FR-A05 | Tambah & edit paket | Admin dapat mengubah nama, slug, ringkasan, harga bulanan/tahunan (IDR integer `>= 0`), kuota website, NVMe, email, SSL, backup, highlights, status aktif, dan urutan tampil. |
+| FR-A06 | Sinkronisasi ke Landing Page | Landing page (`LandingController`) dan perhitungan harga server (`LeadController`) membaca paket aktif dari database `plans` (dengan fallback aman ke `config/hosting.php` bila tabel kosong). |
 
-Seluruh angka dan spesifikasi harus dikonfirmasi pemilik bisnis sebelum publikasi. Business diberi label “Rekomendasi”, bukan klaim penjualan terpopuler. CPU, RAM, inode, bandwidth, batas penggunaan, lokasi server, SLA, pajak, renewal, refund, dukungan dan harga domain masih TBD; jangan mengarang. Format mata uang id-ID. Hitung harga di server dari katalog, bukan dari input harga pengguna.
+### C. Dashboard Admin — Akun Pelanggan & Pesanan
+| ID | Requirement | Acceptance Criteria |
+|---|---|---|
+| FR-A07 | Daftar & pencarian pelanggan | Admin dapat melihat daftar pelanggan (`role = customer`), mencari nama/email, melihat status verifikasi OTP, tanggal daftar, dan jumlah pesanan. |
+| FR-A08 | Kelola status akun pelanggan | Admin dapat mengaktifkan/menonaktifkan akun pelanggan (`is_active`) dan melihat riwayat pesanan pelanggan tersebut. Admin tidak dapat menonaktifkan akunnya sendiri. |
+| FR-A09 | Kelola status pesanan | Admin dapat melihat daftar pesanan (`leads`), memfilter berdasarkan status, mengubah status (`new`, `contacted`, `pending_payment`, `active`, `closed`), dan menyimpan catatan admin. |
 
-## 7. User flow
-Pengunjung → hero → pricing → pilih periode → pilih paket → ringkasan → masukkan data kontak/domain → kirim minat (jika penyimpanan aktif) → konfirmasi. Jika WHMCS aktif, CTA mengarah ke URL order yang dikonfigurasi. Jangan menampilkan status lunas/aktif pada MVP.
+### D. Dashboard Pelanggan
+| ID | Requirement | Acceptance Criteria |
+|---|---|---|
+| FR-C01 | Ringkasan & riwayat pesanan | Pelanggan melihat daftar pesanan miliknya sendiri (paket, periode, total tagihan IDR, domain opsional, tanggal, dan status terkini), lengkap dengan empty state bila belum pernah memesan. |
+| FR-C02 | Akses terisolasi (Anti-IDOR) | Pelanggan hanya dapat melihat pesanan yang terhubung dengan `user_id` miliknya sendiri. |
+| FR-C03 | Pengelolaan profil & kata sandi | Pelanggan dapat memperbarui nama tampilan dan mengganti kata sandi (wajib memasukkan kata sandi saat ini). |
+| FR-C04 | Navigasi konsisten | Navbar landing page menampilkan tautan cepat ke `Dashboard` (atau `Admin Panel` bagi admin) saat pengguna sudah login. |
 
-## 8. Arsitektur teknis
-Laravel + Blade + Tailwind CSS + Alpine.js + Vite + Lucide Icons. Gunakan versi dependensi yang kompatibel dengan proyek. MySQL opsional untuk form minat; katalog MVP di config/hosting.php. Pisahkan komponen dan aset, tanpa CSS/JS inline yang tidak perlu.
+## 6. Model Data & Migrasi
 
-```text
-app/Http/Controllers/LandingController.php
-app/Http/Controllers/LeadController.php
-app/Http/Controllers/DomainController.php
-app/Http/Requests/StoreLeadRequest.php
-config/hosting.php
-resources/views/layouts/app.blade.php
-resources/views/landing/index.blade.php
-resources/views/components/landing/*.blade.php
-resources/css/app.css
-resources/js/app.js
-routes/web.php
-tests/Feature/
-```
+### 6.1 Perubahan Tabel `users`
+- `role`: string(20), default `'customer'`, indexed.
+- `is_active`: boolean, default `true`.
 
-Routes: GET /; GET /domain/check (hanya jika integrasi tersedia); POST /leads (jika form aktif). Gunakan anchor #hosting, #domain, #fitur, #faq. Data konfigurasi meliputi brand, kontak, pricing, periode, feature flags, checkout URL, domain provider dan promo aktif.
+### 6.2 Tabel Baru `plans`
+- `id`: bigIncrements
+- `slug`: string(40), unique
+- `name`: string(80)
+- `summary`: string(255)
+- `monthly_price`: unsignedInteger
+- `yearly_price`: unsignedInteger
+- `websites_limit`: string(40) (contoh: `1 Website`, `10 Website`)
+- `nvme_label`: string(40) (contoh: `15 GB NVMe`)
+- `email_limit`: string(40) (contoh: `20 Akun Email`)
+- `ssl_label`: string(60)
+- `backup_label`: string(60)
+- `highlights`: json (daftar poin fitur pada kartu pricing)
+- `is_recommended`: boolean, default `false`
+- `badge_label`: string(40), nullable (contoh: `Rekomendasi`)
+- `is_active`: boolean, default `true`
+- `sort_order`: unsignedSmallInteger, default `0`
+- `created_at`, `updated_at`
 
-## 9. Data model opsional
-`leads`: id, name, email, plan_slug, billing_cycle, domain nullable, consent_at, status (new/contacted/closed), created_at, updated_at. Tidak menyimpan data pembayaran. Validasi plan_slug dan billing_cycle terhadap konfigurasi. Kebijakan retensi data ditentukan sebelum peluncuran. Jika DB belum digunakan, matikan form submission atau arahkan ke kanal kontak nyata.
+### 6.3 Perubahan Tabel `leads`
+- `user_id`: foreignId (`nullable`, constrained `users`, `nullOnDelete`) untuk menghubungkan pesanan ke akun pelanggan.
+- `admin_note`: text (`nullable`) untuk catatan tindak lanjut admin.
 
-## 10. Integrasi fase 2
-WHMCS untuk billing/order dan provisioning module; atau backend sendiri dengan payment gateway, registrar dan WHM API. Simpan kredensial server-side di env; verifikasi webhook, gunakan idempotency, retry dan audit log; provisioning hanya setelah pembayaran terverifikasi. Jangan memasukkan API key ke frontend. Tentukan tanggung jawab billing agar tidak ada dua sumber status pembayaran.
+## 7. Arsitektur Teknis & Antarmuka
+- **Stack**: Laravel 12, Blade, Tailwind CSS, Alpine.js, Lucide Icons, Vite (mengikuti stack Fase 1).
+- **Layout Dashboard**:
+  - Layout terpisah (`resources/views/layouts/dashboard.blade.php`) dengan identitas visual Hostara (`#7047EB` primary, `#101828` navy, `#F8FAFC` background, `#FFFFFF` surface, `#E4E7EC` border, `Plus Jakarta Sans`).
+  - Sidebar navigasi desktop dengan grup menu jelas dan drawer mobile (`aria-expanded`, tutup dengan `Escape`, target sentuh minimal `44px`).
+  - Setiap tabel dan daftar wajib memiliki empty state yang jelas (menjelaskan penyebab dan aksi berikutnya), state validasi form per kolom, serta konfirmasi untuk aksi perubahan status akun.
+- **Rencana Struktur File**:
+  ```text
+  app/Http/Middleware/EnsureUserIsAdmin.php
+  app/Http/Controllers/Admin/DashboardController.php
+  app/Http/Controllers/Admin/PlanController.php
+  app/Http/Controllers/Admin/CustomerController.php
+  app/Http/Controllers/Admin/OrderController.php
+  app/Http/Controllers/Customer/DashboardController.php
+  app/Models/Plan.php
+  database/migrations/*_add_role_and_status_to_users_table.php
+  database/migrations/*_create_plans_table.php
+  database/migrations/*_add_user_id_to_leads_table.php
+  database/seeders/PlanSeeder.php
+  resources/views/layouts/dashboard.blade.php
+  resources/views/admin/*.blade.php
+  resources/views/customer/*.blade.php
+  ```
 
-## 11. Non-functional requirements
-Responsive 360–1440+ px, WCAG 2.2 AA sebagai target, keyboard navigation, semantic HTML, reduced motion, optimasi gambar WebP/AVIF, lazy-load di bawah fold, SEO title/description, Open Graph, canonical, sitemap/robots sesuai deployment. Structured data hanya untuk informasi nyata. HTTPS, CSRF, validasi, escaping, rate limiting, akses DB minimum, env secrets, consent dan privacy notice.
+## 8. Non-Functional Requirements
+- **Keamanan**: CSRF protection pada seluruh form mutasi, password hashing tetap via cast Laravel, rate limiting pada endpoint mutasi sensitif, validasi FormRequest di server, larangan manipulasi `user_id` atau `role` melalui mass assignment publik.
+- **Responsivitas & Aksesibilitas**: Tampilan nyaman pada 360px–1440+ px, tanpa horizontal overflow halaman (scroll horizontal hanya pada wrapper tabel bila perlu), kontras warna WCAG AA, navigasi keyboard lengkap, dan fokus ring terlihat jelas.
 
-## 12. Testing dan definition of done
-- Semua anchor, navbar mobile, periode, pricing, FAQ, form dan fallback integrasi diuji.
-- Uji harga total/renewal, input tidak valid, manipulasi plan, rate limit, dan kegagalan provider.
-- Uji layar 360, 390, 768, 1024, 1440 px; tidak ada overflow global.
-- Uji keyboard, focus ring, kontras, label form, reduced motion.
-- Build production berhasil, test Laravel lulus, tidak ada error console, README dan .env.example tersedia tanpa secret.
-- Konten dummy diberi label preview atau disembunyikan pada produksi; tidak ada klaim, logo partner, testimoni, diskon atau jaminan yang tidak disetujui.
-
-## 13. Instruksi AI coding agent
-Baca PRD.md dan design.md sebelum coding. Implementasikan layout dan komponen dahulu, lalu katalog/interaction, form opsional dan pengujian. Gunakan data terpusat, komponen reusable, semantic HTML. Jangan memperluas scope ke provisioning/payment tanpa persetujuan. Dokumentasikan keputusan dan konfigurasi yang masih TBD. Jika repository sudah ada, pertahankan struktur dan versi dependensinya; jangan menimpa kode yang tidak relevan.
+## 9. Testing & Definition of Done
+- Feature test RBAC: tamu (`401`/redirect ke `/login`), customer (`403` saat akses `/admin/*`), admin (`200` di `/admin`).
+- Feature test CRUD paket: tambah/ubah harga di `/admin/plans` langsung mengubah harga yang tampil di `/` dan yang dihitung server di `POST /leads`.
+- Feature test pengelolaan pelanggan: admin dapat menonaktifkan akun pelanggan, pelanggan nonaktif gagal login, admin ditolak bila mencoba menonaktifkan dirinya sendiri.
+- Feature test dashboard pelanggan: hanya menampilkan pesanan milik `Auth::user()`, perubahan profil & kata sandi tervalidasi.
+- Seluruh pengujian Laravel lulus (`php artisan test`) dan `npm run build` berhasil tanpa error.
